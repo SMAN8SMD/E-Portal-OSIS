@@ -1120,6 +1120,7 @@
             <input type="file" id="st-file-foto" class="form-control form-control-sm mb-2" accept="image/*" onchange="prosesFotoKeBase64(this)">
             <div id="st-upload-status" class="small text-muted mb-1"></div>
             <input type="hidden" id="st-foto">
+            <input type="hidden" id="st-hapus-foto-flag" value="0">
             <div class="d-flex align-items-center gap-2 mt-2">
               <img id="st-preview-foto" src="" alt="Pratonton" class="d-none" style="width: 58px; height: 64px; object-fit: cover; object-position: top center; border-radius: 16px 16px 50% 50%; border: 2px solid #2563eb;">
               <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 d-none" id="st-btn-hapus-foto" onclick="kosongkanFotoModal()">Hapus Foto</button>
@@ -1635,7 +1636,10 @@
     }
 
     async function prosesNaikKelas() {
-      if (!confirm("Yakin jalankan Naik Kelas Massal?\n- Kelas X menjadi XI\n- Kelas XI menjadi XII\n- Kelas XII menjadi Alumni")) return;
+      if (!confirm("Yakin jalankan Naik Kelas Massal?
+- Kelas X menjadi XI
+- Kelas XI menjadi XII
+- Kelas XII menjadi Alumni")) return;
       const res = await apiPost({ action: "naikKelas", sessionToken: sessionTokenAktif });
       alert((res && res.message) || "Selesai.");
       if (res && res.success) {
@@ -1708,6 +1712,7 @@
     function kosongkanFotoModal() {
       document.getElementById("st-foto").value = "";
       document.getElementById("st-file-foto").value = "";
+      document.getElementById("st-hapus-foto-flag").value = "1";
       document.getElementById("st-upload-status").innerHTML = '<span class="text-warning fw-semibold"><i class="bi bi-info-circle"></i> Foto dihapus dari draft. Klik "Simpan Perubahan" untuk menyimpan ke server.</span>';
       _setPratontonModal("");
     }
@@ -1740,6 +1745,7 @@
       statusEl.innerText = "Memproses foto...";
       _kompresFileFoto(file, function(dataUrl) {
         document.getElementById("st-foto").value = dataUrl;
+        document.getElementById("st-hapus-foto-flag").value = "0";
         _setPratontonModal(dataUrl);
         statusEl.innerHTML = '<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill"></i> Foto siap disimpan!</span>';
       });
@@ -1904,7 +1910,20 @@
       `;
 
       Object.keys(JUDUL_BIDANG).forEach(kodeBid => {
-        const anggotaBid = dataStruktur.filter(d => d.kategori === kodeBid);
+        const bobotJabatan = (jabatan) => {
+          const j = String(jabatan || "").toLowerCase();
+          if (j.includes("koordinator") || j.includes("ketua")) return 1;
+          if (j.includes("sekretaris")) return 2;
+          if (j.includes("bendahara")) return 3;
+          return 4;
+        };
+        const anggotaBid = dataStruktur
+          .filter(d => d.kategori === kodeBid)
+          .sort((a, b) => {
+            const diffJab = bobotJabatan(a.jabatan) - bobotJabatan(b.jabatan);
+            if (diffJab !== 0) return diffJab;
+            return Number(a.urutan || 0) - Number(b.urutan || 0);
+          });
         if (anggotaBid.length === 0) return;
         html += `
           <div class="col-xl-4 col-md-6">
@@ -2026,6 +2045,8 @@
             nama: item.nama || "",
             kelas: item.kelas || "",
             foto: dataUrl,
+            fotoUrl: dataUrl,
+            photo: dataUrl,
             hapusFoto: false
           };
           const res = await apiPost({ action: "saveStruktur", sessionToken: sessionTokenAktif, payload: payload });
@@ -2062,6 +2083,7 @@
       document.getElementById("st-nama").value = item.nama || "";
       document.getElementById("st-kelas").value = item.kelas || "";
       document.getElementById("st-foto").value = item.foto || "";
+      document.getElementById("st-hapus-foto-flag").value = "0";
       document.getElementById("st-info-jabatan").innerText = item.jabatan || "-";
       document.getElementById("st-info-nama").innerText = item.nama || "-";
       document.getElementById("st-file-foto").value = "";
@@ -2084,6 +2106,7 @@
       document.getElementById("st-nama").value = "";
       document.getElementById("st-kelas").value = "";
       document.getElementById("st-foto").value = "";
+      document.getElementById("st-hapus-foto-flag").value = "0";
       document.getElementById("st-info-jabatan").innerText = "Anggota Struktur Baru";
       document.getElementById("st-info-nama").innerText = "Urutan #" + (maxUrutan + 1);
       document.getElementById("st-file-foto").value = "";
@@ -2131,7 +2154,8 @@
         : (dataStruktur.reduce((m, d) => Math.max(m, Number(d.urutan || 0)), 0) + 1);
 
       const fotoFinal = String(document.getElementById("st-foto").value || "");
-      const fotoDihapus = Boolean(itemLama && String(itemLama.foto || "").trim() && !fotoFinal.trim());
+      const flagHapus = document.getElementById("st-hapus-foto-flag").value === "1";
+      const fotoDihapus = Boolean(flagHapus || (itemLama && String(itemLama.foto || "").trim() && !fotoFinal.trim()));
 
       const payload = {
         actorName: actorAktif,
@@ -2141,10 +2165,12 @@
         jabatan: document.getElementById("st-jabatan").value.trim(),
         nama: document.getElementById("st-nama").value.trim(),
         kelas: document.getElementById("st-kelas").value.trim(),
-        foto: fotoFinal,
-        fotoUrl: fotoFinal,
-        photo: fotoFinal,
-        hapusFoto: fotoDihapus
+        foto: fotoDihapus ? "" : fotoFinal,
+        fotoUrl: fotoDihapus ? "" : fotoFinal,
+        photo: fotoDihapus ? "" : fotoFinal,
+        hapusFoto: fotoDihapus,
+        deletePhoto: fotoDihapus,
+        removePhoto: fotoDihapus
       };
       btn.disabled = true;
       btn.innerText = "Menyimpan...";
@@ -2153,6 +2179,9 @@
         btn.disabled = false;
         btn.innerText = "Simpan Perubahan";
         if (res && res.success) {
+          if (itemLama && fotoDihapus) {
+            itemLama.foto = "";
+          }
           bootstrap.Modal.getInstance(document.getElementById("modalStrukturForm")).hide();
           await muatStrukturOSIS();
           if (rawRow) {
