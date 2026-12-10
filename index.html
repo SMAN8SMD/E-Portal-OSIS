@@ -486,7 +486,6 @@
     }
     .bidang-member-row:first-of-type { margin-top: 4px; }
 
-    /* Panel Kelola Struktur langsung di dalam web (tanpa prompt browser) */
     .struktur-kelola-drawer {
       background: #ffffff;
       border: 1px solid #bfdbfe;
@@ -905,7 +904,6 @@
             </div>
           </div>
 
-          <!-- Panel Kelola Struktur & Upload Foto Langsung di Halaman (Tanpa Prompt Browser) -->
           <div id="st-kelola-panel" class="struktur-kelola-drawer d-none no-print">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
               <div>
@@ -939,7 +937,6 @@
               </div>
             </div>
 
-            <!-- Upload Foto Cepat Langsung dari Panel -->
             <div id="st-quick-upload-box" class="p-3 rounded-3 d-none" style="background: #f8fafc; border: 1px dashed #93c5fd;">
               <div class="row g-3 align-items-center">
                 <div class="col-auto">
@@ -1145,6 +1142,15 @@
     let actorAktif = "";
     let pendingActionAfterAuth = null;
 
+    function _escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     function _normalisasiNama(str) {
       return String(str || "")
         .toUpperCase()
@@ -1257,7 +1263,7 @@
       try {
         const cek = await apiPost({ action: "verifyPin", akun: akun, pin: pin });
         if (!cek || !cek.valid) {
-          _tampilkanErrorAuth(cek.message || "Akun atau PIN/Password salah.");
+          _tampilkanErrorAuth((cek && cek.message) || "Akun atau PIN/Password salah.");
           return;
         }
 
@@ -1301,7 +1307,7 @@
           alert("Biometrik berhasil didaftarkan di perangkat ini! Berikutnya cukup gunakan Sidik Jari / Wajah.");
           _selesaikanLoginSukses(reg.akun || akun, reg.sessionToken);
         } else {
-          _tampilkanErrorAuth(reg.message || "Gagal menyimpan pendaftaran biometrik.");
+          _tampilkanErrorAuth((reg && reg.message) || "Gagal menyimpan pendaftaran biometrik.");
         }
       } catch (err) {
         _tampilkanErrorAuth("Pendaftaran biometrik dibatalkan atau gagal: " + err.message);
@@ -1341,7 +1347,7 @@
         if (ver && ver.success && ver.sessionToken) {
           _selesaikanLoginSukses(ver.akun, ver.sessionToken);
         } else {
-          _tampilkanErrorAuth(ver.message || "Biometrik belum terdaftar. Masukkan PIN/Sandi lalu klik Daftarkan Biometrik.");
+          _tampilkanErrorAuth((ver && ver.message) || "Biometrik belum terdaftar. Masukkan PIN/Sandi lalu klik Daftarkan Biometrik.");
         }
       } catch (err) {
         _tampilkanErrorAuth("Verifikasi biometrik dibatalkan atau gagal.");
@@ -1360,7 +1366,7 @@
         if (res && res.valid && res.sessionToken) {
           _selesaikanLoginSukses(res.akun || akun, res.sessionToken);
         } else {
-          _tampilkanErrorAuth(res.message || "Akun atau PIN/Password salah.");
+          _tampilkanErrorAuth((res && res.message) || "Akun atau PIN/Password salah.");
         }
       } catch (err) {
         _tampilkanErrorAuth("Gagal menghubungi server: " + err.message);
@@ -1435,7 +1441,7 @@
         isiDropdownStruktur();
       }
 
-      const labelHtml = `<i class="bi bi-fingerprint me-1"></i> ${actorAktif || "Terverifikasi"}`;
+      const labelHtml = `<i class="bi bi-fingerprint me-1"></i> ${_escapeHtml(actorAktif || "Terverifikasi")}`;
       const elPgLabel = document.getElementById("pg-otorisasi-label");
       const elStLabel = document.getElementById("st-otorisasi-label");
       if (elPgLabel) elPgLabel.innerHTML = labelHtml;
@@ -1457,7 +1463,8 @@
       if (now.getHours() >= 4 && now.getHours() < 11) sapaan = "Selamat Pagi";
       else if (now.getHours() >= 11 && now.getHours() < 15) sapaan = "Selamat Siang";
       else if (now.getHours() >= 15 && now.getHours() < 18) sapaan = "Selamat Sore";
-      document.getElementById("sapaan-waktu").innerText = `${sapaan}, Pengurus OSIS!`;
+      const elSapaan = document.getElementById("sapaan-waktu");
+      if (elSapaan) elSapaan.innerText = `${sapaan}, Pengurus OSIS!`;
     }
 
     function infoSegeraHadir(namaModul) {
@@ -1491,7 +1498,11 @@
           document.getElementById("dash-kelas").innerText = "-";
           document.getElementById("dash-skor").innerText = "Skor: 0 Poin";
         }
-      } catch (e) {}
+      } catch (e) {
+        document.getElementById("dash-anggaran").innerText = "-";
+        document.getElementById("dash-kelas").innerText = "-";
+        document.getElementById("dash-pelanggaran").innerText = "-";
+      }
     }
 
     async function muatDataPengurus() {
@@ -1508,12 +1519,14 @@
         const selectKls = document.getElementById("pg-filter-kelas");
         const valLama = selectKls.value;
         selectKls.innerHTML = '<option value="">Semua Kelas</option>' +
-          kelasUnik.map(k => `<option value="${k}">${k}</option>`).join("");
+          kelasUnik.map(k => `<option value="${_escapeHtml(k)}">${_escapeHtml(k)}</option>`).join("");
         selectKls.value = valLama;
 
         renderTabelPengurus();
       } catch (err) {
-        document.getElementById("pg-tbody").innerHTML = `<tr><td colspan="6" class="text-center text-danger py-3">Gagal memuat data: ${err.message}</td></tr>`;
+        const elDashAktif = document.getElementById("dash-pengurus-aktif");
+        if (elDashAktif) elDashAktif.innerText = "-";
+        document.getElementById("pg-tbody").innerHTML = `<tr><td colspan="6" class="text-center text-danger py-3">Gagal memuat data: ${_escapeHtml(err.message)}</td></tr>`;
       }
     }
 
@@ -1541,16 +1554,17 @@
       tbody.innerHTML = filtered.map((p, idx) => {
         const stLower = String(p.status || "").toLowerCase();
         const badgeCls = stLower === "aktif" ? "bg-success" : (stLower === "alumni" ? "bg-secondary" : "bg-danger");
+        const namaAman = _escapeHtml(p.nama || "");
         return `
           <tr>
             <td class="text-muted">${idx + 1}</td>
-            <td class="fw-semibold text-dark">${p.nama}</td>
-            <td>${p.nis || "-"}</td>
-            <td><span class="badge bg-primary-subtle text-primary">${p.kelas || "-"}</span></td>
-            <td><span class="badge ${badgeCls} rounded-pill">${p.status}</span></td>
+            <td class="fw-semibold text-dark">${namaAman}</td>
+            <td>${_escapeHtml(p.nis || "-")}</td>
+            <td><span class="badge bg-primary-subtle text-primary">${_escapeHtml(p.kelas || "-")}</span></td>
+            <td><span class="badge ${badgeCls} rounded-pill">${_escapeHtml(p.status || "-")}</span></td>
             <td class="text-center pg-col-aksi ${isAdmin ? "" : "d-none"}">
-              <button class="btn btn-sm btn-outline-primary py-0 px-2 me-1" onclick="jalankanAksiTerproteksi('editPengurus', ${p.rowIndex})" title="Edit"><i class="bi bi-pencil-square"></i></button>
-              <button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="jalankanAksiTerproteksi('hapusPengurus', ${p.rowIndex}, '${String(p.nama || "").replace(/'/g, "'")}')" title="Hapus"><i class="bi bi-trash"></i></button>
+              <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 me-1" onclick="jalankanAksiTerproteksi('editPengurus', ${Number(p.rowIndex)})" title="Edit"><i class="bi bi-pencil-square"></i></button>
+              <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="jalankanAksiTerproteksi('hapusPengurus', ${Number(p.rowIndex)}, '${namaAman}')" title="Hapus"><i class="bi bi-trash"></i></button>
             </td>
           </tr>
         `;
@@ -1559,7 +1573,7 @@
 
     function bukaFormPengurus(rowIndex) {
       if (rowIndex) {
-        const p = daftarPengurus.find(item => item.rowIndex === rowIndex);
+        const p = daftarPengurus.find(item => Number(item.rowIndex) === Number(rowIndex));
         if (!p) return;
         document.getElementById("pg-form-title").innerText = "Edit Data Pengurus";
         document.getElementById("pg-row-index").value = p.rowIndex;
@@ -1621,10 +1635,7 @@
     }
 
     async function prosesNaikKelas() {
-      if (!confirm("Yakin jalankan Naik Kelas Massal?
-- Kelas X menjadi XI
-- Kelas XI menjadi XII
-- Kelas XII menjadi Alumni")) return;
+      if (!confirm("Yakin jalankan Naik Kelas Massal?\n- Kelas X menjadi XI\n- Kelas XI menjadi XII\n- Kelas XII menjadi Alumni")) return;
       const res = await apiPost({ action: "naikKelas", sessionToken: sessionTokenAktif });
       alert((res && res.message) || "Selesai.");
       if (res && res.success) {
@@ -1654,18 +1665,28 @@
 
     function _renderPopoutAvatar(item, mode) {
       const src = String(item.foto || "").trim();
-      const kelasTag = item.kelas ? `<span class="popout-badge">${item.kelas}</span>` : "";
-      if (mode === "mini") {
-        if (src) {
-          return `<div class="popout-frame" style="margin-top:-20px;margin-bottom:-2px;"><img src="${src}" alt="${item.nama}" class="popout-avatar-sm" onerror="this.outerHTML='<div class='popout-avatar-sm'>${_inisialNama(item.nama)}</div>'">${kelasTag}</div>`;
-        }
-        return `<div class="popout-frame" style="margin-top:-20px;margin-bottom:-2px;"><div class="popout-avatar-sm">${_inisialNama(item.nama)}</div>${kelasTag}</div>`;
-      }
+      const namaAman = _escapeHtml(item.nama || "");
+      const inisial = _escapeHtml(_inisialNama(item.nama));
+      const kelasTag = item.kelas ? `<span class="popout-badge">${_escapeHtml(item.kelas)}</span>` : "";
+      const frameStyle = mode === "mini" ? ' style="margin-top:-20px;margin-bottom:-2px;"' : "";
       const cls = mode === "sm" ? "popout-avatar-sm" : "popout-avatar";
+
       if (src) {
-        return `<div class="popout-frame"><img src="${src}" alt="${item.nama}" class="${cls}" onerror="this.outerHTML='<div class='${cls}'>${_inisialNama(item.nama)}</div>'">${kelasTag}</div>`;
+        const safeSrc = _escapeHtml(src);
+        return `
+          <div class="popout-frame"${frameStyle}>
+            <img src="${safeSrc}" alt="${namaAman}" class="${cls}" onerror="this.classList.add('d-none');this.nextElementSibling.classList.remove('d-none');">
+            <div class="${cls} d-none">${inisial}</div>
+            ${kelasTag}
+          </div>
+        `;
       }
-      return `<div class="popout-frame"><div class="${cls}">${_inisialNama(item.nama)}</div>${kelasTag}</div>`;
+      return `
+        <div class="popout-frame"${frameStyle}>
+          <div class="${cls}">${inisial}</div>
+          ${kelasTag}
+        </div>
+      `;
     }
 
     function _setPratontonModal(url) {
@@ -1730,7 +1751,12 @@
         renderHomeStrukturInti();
         renderStrukturOSIS();
         isiDropdownStruktur();
-      } catch (e) {}
+      } catch (e) {
+        const box = document.getElementById("home-struktur-inti");
+        if (box) box.innerHTML = '<div class="text-center text-muted py-3 small">Gagal memuat struktur pimpinan inti.</div>';
+        const container = document.getElementById("struktur-container");
+        if (container) container.innerHTML = '<div class="text-center text-white py-5">Gagal memuat bagan struktur organisasi.</div>';
+      }
     }
 
     function renderHomeStrukturInti() {
@@ -1748,8 +1774,8 @@
               <div class="inti-mini-card">
                 ${_renderPopoutAvatar(item, "mini")}
                 <div class="min-w-0">
-                  <div class="org-role text-truncate">${item.jabatan}</div>
-                  <div class="fw-bold text-dark small text-truncate">${item.nama}</div>
+                  <div class="org-role text-truncate">${_escapeHtml(item.jabatan)}</div>
+                  <div class="fw-bold text-dark small text-truncate">${_escapeHtml(item.nama)}</div>
                 </div>
               </div>
             </div>
@@ -1763,8 +1789,8 @@
         <div class="popout-card ${isUtama ? "utama" : ""}">
           ${_renderPopoutAvatar(item, isUtama ? "lg" : "md")}
           <div class="min-w-0">
-            <div class="org-role text-truncate">${item.jabatan}</div>
-            <div class="org-name text-truncate">${item.nama}</div>
+            <div class="org-role text-truncate">${_escapeHtml(item.jabatan)}</div>
+            <div class="org-name text-truncate">${_escapeHtml(item.nama)}</div>
           </div>
         </div>
       `;
@@ -1836,8 +1862,8 @@
                     <div class="bidang-member-row">
                       ${_renderPopoutAvatar(s, "sm")}
                       <div class="min-w-0">
-                        <div class="org-role text-truncate">${s.jabatan}</div>
-                        <div class="org-name small text-truncate">${s.nama}</div>
+                        <div class="org-role text-truncate">${_escapeHtml(s.jabatan)}</div>
+                        <div class="org-name small text-truncate">${_escapeHtml(s.nama)}</div>
                       </div>
                     </div>
                   </div>
@@ -1855,8 +1881,8 @@
                     <div class="bidang-member-row">
                       ${_renderPopoutAvatar(b, "sm")}
                       <div class="min-w-0">
-                        <div class="org-role text-truncate">${b.jabatan}</div>
-                        <div class="org-name small text-truncate">${b.nama}</div>
+                        <div class="org-role text-truncate">${_escapeHtml(b.jabatan)}</div>
+                        <div class="org-name small text-truncate">${_escapeHtml(b.nama)}</div>
                       </div>
                     </div>
                   </div>
@@ -1882,13 +1908,13 @@
         html += `
           <div class="col-xl-4 col-md-6">
             <div class="bidang-landscape-card">
-              <div class="bidang-landscape-header text-truncate" title="${JUDUL_BIDANG[kodeBid]}">${JUDUL_BIDANG[kodeBid]}</div>
+              <div class="bidang-landscape-header text-truncate" title="${_escapeHtml(JUDUL_BIDANG[kodeBid])}">${_escapeHtml(JUDUL_BIDANG[kodeBid])}</div>
               ${anggotaBid.map(a => `
                 <div class="bidang-member-row">
                   ${_renderPopoutAvatar(a, "sm")}
                   <div class="min-w-0">
-                    <div class="org-role text-truncate">${a.jabatan}</div>
-                    <div class="org-name small text-truncate">${a.nama}</div>
+                    <div class="org-role text-truncate">${_escapeHtml(a.jabatan)}</div>
+                    <div class="org-name small text-truncate">${_escapeHtml(a.nama)}</div>
                   </div>
                 </div>
               `).join("")}
@@ -1925,7 +1951,7 @@
       if (!sel) return;
       const nilaiSebelumnya = sel.value;
       sel.innerHTML = '<option value="">-- Pilih jabatan atau nama pengurus --</option>' +
-        dataStruktur.map(d => `<option value="${d.rowIndex}">${d.jabatan} — ${d.nama} (${d.kategori || "-"})</option>`).join("");
+        dataStruktur.map(d => `<option value="${Number(d.rowIndex)}">${_escapeHtml(d.jabatan)} — ${_escapeHtml(d.nama)} (${_escapeHtml(d.kategori || "-")})</option>`).join("");
       if (nilaiSebelumnya && dataStruktur.some(d => String(d.rowIndex) === String(nilaiSebelumnya))) {
         sel.value = nilaiSebelumnya;
       }
@@ -2134,7 +2160,8 @@
 
     document.addEventListener("DOMContentLoaded", function() {
       const opsiTanggal = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
-      document.getElementById("tanggal-hari-ini").innerText = new Date().toLocaleDateString("id-ID", opsiTanggal);
+      const elTanggal = document.getElementById("tanggal-hari-ini");
+      if (elTanggal) elTanggal.innerText = new Date().toLocaleDateString("id-ID", opsiTanggal);
 
       updateWaktu();
       setInterval(updateWaktu, 1000);
