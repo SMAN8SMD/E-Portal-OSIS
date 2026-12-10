@@ -889,8 +889,9 @@
               <button type="button" class="btn btn-light border btn-sm rounded-3 px-3" onclick="muatStrukturOSIS()" title="Muat ulang bagan">
                 <i class="bi bi-arrow-clockwise"></i> Segarkan
               </button>
-              <button type="button" class="btn btn-dark btn-sm rounded-3 px-3 fw-semibold" style="background: var(--navy-900);" onclick="cetakSatuHalamanLandscape()">
-                <i class="bi bi-printer me-1"></i> Cetak 1 Halaman (Landscape)
+              <button type="button" id="btnKelolaStrukturAtas" onclick="bukaPanelKelolaStruktur()" class="btn btn-primary btn-sm d-none">
+  <i class="bi bi-diagram-3-fill me-1"></i> Kelola Struktur
+</button>
               </button>
               <button type="button" class="btn btn-outline-primary btn-sm rounded-3 px-3 fw-semibold" id="st-btn-lock" onclick="jalankanAksiTerproteksi('bukaKelola')">
                 <i class="bi bi-fingerprint me-1"></i> Akses Kelola &amp; Foto
@@ -1348,170 +1349,339 @@
       renderStrukturOSIS();
     }
 
-    function cetakSatuHalamanLandscape() {
-      const tabBtn = document.getElementById("tab-struktur");
-      if (tabBtn && !tabBtn.classList.contains("active")) {
-        new bootstrap.Tab(tabBtn).show();
+    function _isPengelolaStrukturSah() {
+      const namaAktif = String(
+        (typeof actorAktif !== "undefined" && actorAktif) ||
+        sessionStorage.getItem("EOSIS_AKUN_AKTIF") ||
+        ""
+      ).toUpperCase().replace(/[^A-Z\s]/g, " ").replace(/\s+/g, " ").trim();
+
+      const punyaSesi = Boolean(
+        (typeof sessionTokenAktif !== "undefined" && sessionTokenAktif) ||
+        sessionStorage.getItem("EOSIS_SESSION_TOKEN")
+      );
+
+      return punyaSesi && (
+        namaAktif.includes("ADIEB SANDI BESTARI") ||
+        namaAktif.includes("MARIA OKTAFIANI ANUNG")
+      );
+    }
+
+    function _sinkronkanTombolAtasStruktur() {
+      const boleh = _isPengelolaStrukturSah();
+      let btnKelola = document.getElementById("btnKelolaStrukturAtas");
+
+      // Jika tombol belum ada di HTML, buat otomatis tepat di sebelah tombol Cetak 1 Halaman
+      if (!btnKelola) {
+        const targetCetak = Array.from(document.querySelectorAll("button, a")).find(el =>
+          /cetak\s*1\s*halaman/i.test((el.textContent || "").trim())
+        );
+
+        if (targetCetak && targetCetak.parentElement) {
+          btnKelola = document.createElement("button");
+          btnKelola.type = "button";
+          btnKelola.id = "btnKelolaStrukturAtas";
+          btnKelola.className = "btn btn-primary btn-sm ms-1";
+          btnKelola.innerHTML = '<i class="bi bi-diagram-3-fill me-1"></i> Kelola Struktur';
+          btnKelola.onclick = bukaPanelKelolaStruktur;
+
+          targetCetak.parentElement.insertBefore(btnKelola, targetCetak.nextSibling);
+          targetCetak.classList.add("d-none");
+        }
+      } else {
+        btnKelola.classList.toggle("d-none", !boleh);
       }
-      setTimeout(() => window.print(), 120);
-    }
 
-    function updateWaktu() {
-      const now = new Date();
-      const jam = String(now.getHours()).padStart(2, "0");
-      const menit = String(now.getMinutes()).padStart(2, "0");
-      const detik = String(now.getSeconds()).padStart(2, "0");
-      const elJam = document.getElementById("jam-digital");
-      if (elJam) elJam.innerText = `${jam}:${menit}:${detik}`;
-
-      let sapaan = "Selamat Malam";
-      if (now.getHours() >= 4 && now.getHours() < 11) sapaan = "Selamat Pagi";
-      else if (now.getHours() >= 11 && now.getHours() < 15) sapaan = "Selamat Siang";
-      else if (now.getHours() >= 15 && now.getHours() < 18) sapaan = "Selamat Sore";
-      document.getElementById("sapaan-waktu").innerText = `${sapaan}, Pengurus OSIS!`;
-    }
-
-    function infoSegeraHadir(namaModul) {
-      document.getElementById("judulModul").innerText = namaModul;
-      new bootstrap.Modal(document.getElementById("modalSegeraHadir")).show();
-    }
-
-    function bukaTabStrukturLengkap() {
-      const tabBtn = document.getElementById("tab-struktur");
-      if (tabBtn) {
-        new bootstrap.Tab(tabBtn).show();
-        document.getElementById("portalTab").scrollIntoView({ behavior: "smooth", block: "start" });
+      if (btnKelola) {
+        btnKelola.classList.toggle("d-none", !boleh);
       }
+
+      document.querySelectorAll("button, a").forEach(el => {
+        if (el.id === "btnKelolaStrukturAtas") return;
+        if (/cetak\s*1\s*halaman/i.test((el.textContent || "").trim())) {
+          el.classList.add("d-none");
+        }
+      });
     }
+    function renderStrukturOSIS() {
+      _sinkronkanTombolAtasStruktur();
 
-    async function muatDashboard() {
-      try {
-        const data = await apiGet("dashboard");
-        if (!data) return;
-        document.getElementById("dash-anggaran").innerText = data.totalAnggaran || "-";
-        document.getElementById("dash-kegiatan").innerText = (data.jumlahKegiatan || 0) + " Kegiatan";
-        document.getElementById("dash-kelas").innerText = data.kelasTerbaik || "-";
-        document.getElementById("dash-skor").innerText = "Skor: " + (data.skorTerbaik || 0) + " Poin";
-        document.getElementById("dash-pelanggaran").innerText = (data.totalPelanggaran || 0) + " Kasus";
-        document.getElementById("dash-periode").innerText = data.periode || "Bulan Ini";
-      } catch (e) {}
-    }
-
-    async function muatDataPengurus() {
-      document.getElementById("pg-tbody").innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Memuat data pengurus...</td></tr>';
-      try {
-        const data = await apiGet("pengurus");
-        daftarPengurus = Array.isArray(data) ? data : [];
-        const jmlAktif = daftarPengurus.filter(p => String(p.status || "").toLowerCase() === "aktif").length;
-        document.getElementById("pg-count-aktif").innerText = jmlAktif + " Aktif";
-        const elDashAktif = document.getElementById("dash-pengurus-aktif");
-        if (elDashAktif) elDashAktif.innerText = jmlAktif + " Orang";
-
-        const kelasUnik = [...new Set(daftarPengurus.map(p => p.kelas).filter(Boolean))].sort();
-        const selectKls = document.getElementById("pg-filter-kelas");
-        const valLama = selectKls.value;
-        selectKls.innerHTML = '<option value="">Semua Kelas</option>' +
-          kelasUnik.map(k => `<option value="${k}">${k}</option>`).join("");
-        selectKls.value = valLama;
-
-        renderTabelPengurus();
-      } catch (err) {
-        document.getElementById("pg-tbody").innerHTML = `<tr><td colspan="6" class="text-center text-danger py-3">Gagal memuat data: ${err.message}</td></tr>`;
+      const container = document.getElementById("struktur-container");
+      if (BG_SEKOLAH_URL) {
+        container.style.setProperty("--bagan-bg-image", `url("${BG_SEKOLAH_URL}")`);
       }
-    }
 
-    function renderTabelPengurus() {
-      const q = document.getElementById("pg-search").value.trim().toLowerCase();
-      const fKelas = document.getElementById("pg-filter-kelas").value;
-      const fStatus = document.getElementById("pg-filter-status").value.toLowerCase();
-      const isAdmin = Boolean(sessionTokenAktif);
+      const ketua = dataStruktur.filter(d => d.kategori === "Inti-Ketua");
+      const sekret = dataStruktur.filter(d => d.kategori === "Inti-Sekret");
+      const bendah = dataStruktur.filter(d => d.kategori === "Inti-Bendah");
 
-      document.querySelectorAll(".pg-col-aksi").forEach(el => el.classList.toggle("d-none", !isAdmin));
+      const kUtama = ketua[0];
+      const k1 = ketua[1];
+      const k2 = ketua[2];
+      const kLain = ketua.slice(3);
 
-      const filtered = daftarPengurus.filter(p => {
-        const cocokCari = !q || String(p.nama || "").toLowerCase().includes(q) || String(p.nis || "").toLowerCase().includes(q) || String(p.kelas || "").toLowerCase().includes(q);
-        const cocokKelas = !fKelas || p.kelas === fKelas;
-        const cocokStatus = !fStatus || String(p.status || "").toLowerCase() === fStatus;
-        return cocokCari && cocokKelas && cocokStatus;
+      let html = `
+        <div class="bagan-banner-header">
+          <div class="bagan-banner-pill"><i class="bi bi-building"></i> SMA NEGERI 8 SAMARINDA &bull; PERIODE 2026/2027</div>
+          <h5 class="fw-bold mb-0">Bagan Struktur Kepengurusan OSIS</h5>
+        </div>
+
+        <div class="text-center">
+          <span class="tier-label"><i class="bi bi-award-fill text-warning"></i> Jenjang 1 &bull; Pimpinan Kepengurusan</span>
+        </div>
+
+        <div class="row g-3 align-items-center justify-content-center">
+          <div class="col-lg-4 col-md-6 order-2 order-lg-1">
+            ${k1 ? _kartuPopoutLandscape(k1, false) : ""}
+          </div>
+          <div class="col-lg-4 col-md-12 order-1 order-lg-2">
+            ${kUtama ? _kartuPopoutLandscape(kUtama, true) : ""}
+          </div>
+          <div class="col-lg-4 col-md-6 order-3 order-lg-3">
+            ${k2 ? _kartuPopoutLandscape(k2, false) : ""}
+          </div>
+        </div>
+      `;
+
+      if (kLain.length > 0) {
+        html += `<div class="row g-3 justify-content-center mt-1">
+          ${kLain.map(k => `<div class="col-lg-4 col-md-6">${_kartuPopoutLandscape(k, false)}</div>`).join("")}
+        </div>`;
+      }
+
+      html += `
+        <div class="connector-v"></div>
+        <div class="connector-h"></div>
+        <div class="text-center">
+          <span class="tier-label"><i class="bi bi-briefcase-fill text-info"></i> Jenjang 2 &bull; Kesekretariatan &amp; Kebendaharaan</span>
+        </div>
+
+        <div class="row g-4 mb-2">
+          <div class="col-lg-6">
+            <div class="bidang-landscape-card">
+              <div class="bidang-landscape-header"><i class="bi bi-journal-text me-1"></i> Jajaran Sekretaris</div>
+              <div class="row g-2">
+                ${sekret.map(s => `
+                  <div class="col-sm-6">
+                    <div class="bidang-member-row">
+                      ${_renderPopoutAvatar(s, "sm")}
+                      <div class="min-w-0">
+                        <div class="org-role text-truncate">${s.jabatan}</div>
+                        <div class="org-name small text-truncate">${s.nama}</div>
+                      </div>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="bidang-landscape-card">
+              <div class="bidang-landscape-header"><i class="bi bi-wallet2 me-1"></i> Jajaran Bendahara</div>
+              <div class="row g-2">
+                ${bendah.map(b => `
+                  <div class="col-sm-6">
+                    <div class="bidang-member-row">
+                      ${_renderPopoutAvatar(b, "sm")}
+                      <div class="min-w-0">
+                        <div class="org-role text-truncate">${b.jabatan}</div>
+                        <div class="org-name small text-truncate">${b.nama}</div>
+                      </div>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      html += `
+        <div class="connector-v"></div>
+        <div class="connector-h"></div>
+        <div class="text-center">
+          <span class="tier-label"><i class="bi bi-grid-3x3-gap-fill text-success"></i> Jenjang 3 &bull; Seksi Bidang 1–9</span>
+        </div>
+        <div class="row g-4">
+      `;
+
+      Object.keys(JUDUL_BIDANG).forEach(kodeBid => {
+        const anggotaBid = dataStruktur.filter(d => d.kategori === kodeBid);
+        if (anggotaBid.length === 0) return;
+        html += `
+          <div class="col-xl-4 col-md-6">
+            <div class="bidang-landscape-card">
+              <div class="bidang-landscape-header text-truncate" title="${JUDUL_BIDANG[kodeBid]}">${JUDUL_BIDANG[kodeBid]}</div>
+              ${anggotaBid.map(a => `
+                <div class="bidang-member-row">
+                  ${_renderPopoutAvatar(a, "sm")}
+                  <div class="min-w-0">
+                    <div class="org-role text-truncate">${a.jabatan}</div>
+                    <div class="org-name small text-truncate">${a.nama}</div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
       });
 
-      const tbody = document.getElementById("pg-tbody");
-      if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Tidak ada data pengurus yang cocok.</td></tr>';
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    function _pilihAnggotaStrukturPrompt(judul) {
+      const daftar = dataStruktur.map(d => `[Row ${d.rowIndex}] ${d.jabatan} — ${d.nama} (${d.kategori})`).join("\n");
+      const input = prompt(judul + "\n\nKetik nomor baris (Row) anggota:\n" + daftar);
+      if (!input) return null;
+      const angka = Number(String(input).replace(/[^\d]/g, ""));
+      return dataStruktur.find(d => Number(d.rowIndex) === angka) || null;
+    }
+
+    function bukaPanelKelolaStruktur() {
+      if (!_isPengelolaStrukturSah()) {
+        alert("Hanya Adieb Sandi Bestari dan Maria Oktafiani Anung yang berhak mengelola struktur dan foto.");
         return;
       }
 
-      tbody.innerHTML = filtered.map((p, idx) => {
-        const stLower = String(p.status || "").toLowerCase();
-        const badgeCls = stLower === "aktif" ? "bg-success" : (stLower === "alumni" ? "bg-secondary" : "bg-danger");
-        return `
-          <tr>
-            <td class="text-muted">${idx + 1}</td>
-            <td class="fw-semibold text-dark">${p.nama}</td>
-            <td>${p.nis || "-"}</td>
-            <td><span class="badge bg-primary-subtle text-primary">${p.kelas || "-"}</span></td>
-            <td><span class="badge ${badgeCls} rounded-pill">${p.status}</span></td>
-            <td class="text-center pg-col-aksi ${isAdmin ? "" : "d-none"}">
-              <button class="btn btn-sm btn-outline-primary py-0 px-2 me-1" onclick="jalankanAksiTerproteksi('editPengurus', ${p.rowIndex})" title="Edit"><i class="bi bi-pencil-square"></i></button>
-              <button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="jalankanAksiTerproteksi('hapusPengurus', ${p.rowIndex}, '${String(p.nama || "").replace(/'/g, "\\'")}')" title="Hapus"><i class="bi bi-trash"></i></button>
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
+      const menu = prompt(
+        "KELOLA STRUKTUR OSIS (Khusus Adieb & Maria)\n" +
+        "1 = Tambah Anggota Baru\n" +
+        "2 = Edit Data Anggota\n" +
+        "3 = Ganti Foto Anggota\n" +
+        "4 = Hapus Anggota\n\n" +
+        "Masukkan angka 1 - 4:"
+      );
 
-    function bukaFormPengurus(rowIndex) {
-      if (rowIndex) {
-        const p = daftarPengurus.find(item => item.rowIndex === rowIndex);
-        if (!p) return;
-        document.getElementById("pg-form-title").innerText = "Edit Data Pengurus";
-        document.getElementById("pg-row-index").value = p.rowIndex;
-        document.getElementById("pg-nama").value = p.nama;
-        document.getElementById("pg-nis").value = p.nis;
-        document.getElementById("pg-kelas").value = p.kelas;
-        document.getElementById("pg-status").value = p.status;
-      } else {
-        document.getElementById("pg-form-title").innerText = "Tambah Pengurus OSIS";
-        document.getElementById("pg-row-index").value = "";
-        document.getElementById("pg-nama").value = "";
-        document.getElementById("pg-nis").value = "";
-        document.getElementById("pg-kelas").value = "";
-        document.getElementById("pg-status").value = "Aktif";
+      if (menu === "1") {
+        bukaModalTambahStruktur();
+      } else if (menu === "2") {
+        const target = _pilihAnggotaStrukturPrompt("EDIT ANGGOTA STRUKTUR");
+        if (target) bukaModalEditStruktur(target.rowIndex);
+      } else if (menu === "3") {
+        const target = _pilihAnggotaStrukturPrompt("GANTI FOTO ANGGOTA STRUKTUR");
+        if (target) bukaModalGantiFoto(target.rowIndex);
+      } else if (menu === "4") {
+        const target = _pilihAnggotaStrukturPrompt("HAPUS ANGGOTA STRUKTUR");
+        if (target) konfirmasiHapusStruktur(target.rowIndex, target.nama);
       }
-      new bootstrap.Modal(document.getElementById("modalPgForm")).show();
     }
 
-    async function simpanDataPengurus() {
-      const btn = document.getElementById("pg-btn-save");
-      const payload = {
-        actorName: actorAktif,
-        rowIndex: document.getElementById("pg-row-index").value,
-        nama: document.getElementById("pg-nama").value,
-        nis: document.getElementById("pg-nis").value,
-        kelas: document.getElementById("pg-kelas").value,
-        status: document.getElementById("pg-status").value
-      };
-      btn.disabled = true;
-      btn.innerText = "Menyimpan...";
+    function bukaModalGantiFoto(rowIndex) {
+      if (!_isPengelolaStrukturSah()) {
+        alert("Hanya Adieb Sandi Bestari dan Maria Oktafiani Anung yang berhak mengganti foto.");
+        return;
+      }
+      const item = dataStruktur.find(d => Number(d.rowIndex) === Number(rowIndex));
+      if (!item) return;
+
+      document.getElementById("st-row-index").value = item.rowIndex;
+      document.getElementById("st-kategori").value = item.kategori;
+      document.getElementById("st-jabatan").value = item.jabatan;
+      document.getElementById("st-nama").value = item.nama;
+      document.getElementById("st-kelas").value = item.kelas;
+      document.getElementById("st-foto").value = item.foto || "";
+      document.getElementById("st-info-jabatan").innerText = item.jabatan;
+      document.getElementById("st-info-nama").innerText = item.nama;
+      document.getElementById("st-file-foto").value = "";
+      document.getElementById("st-upload-status").innerText = "";
+      _setPratontonModal(item.foto || "");
+
+      new bootstrap.Modal(document.getElementById("modalStrukturForm")).show();
+    }
+
+    function bukaModalTambahStruktur() {
+      if (!_isPengelolaStrukturSah()) {
+        alert("Hanya Adieb Sandi Bestari dan Maria Oktafiani Anung yang berhak menambah struktur.");
+        return;
+      }
+      const maxUrutan = dataStruktur.reduce((m, d) => Math.max(m, Number(d.urutan || 0)), 0);
+      document.getElementById("st-row-index").value = "";
+      document.getElementById("st-kategori").value = "Bidang 1";
+      document.getElementById("st-jabatan").value = "";
+      document.getElementById("st-nama").value = "";
+      document.getElementById("st-kelas").value = "";
+      document.getElementById("st-foto").value = "";
+      document.getElementById("st-info-jabatan").innerText = "Anggota Struktur Baru";
+      document.getElementById("st-info-nama").innerText = "Urutan #" + (maxUrutan + 1);
+      document.getElementById("st-file-foto").value = "";
+      document.getElementById("st-upload-status").innerText = "";
+      _setPratontonModal("");
+
+      new bootstrap.Modal(document.getElementById("modalStrukturForm")).show();
+    }
+
+    function bukaModalEditStruktur(rowIndex) {
+      bukaModalGantiFoto(rowIndex);
+    }
+
+    async function konfirmasiHapusStruktur(rowIndex, nama) {
+      if (!_isPengelolaStrukturSah()) {
+        alert("Hanya Adieb Sandi Bestari dan Maria Oktafiani Anung yang berhak menghapus struktur.");
+        return;
+      }
+      if (!confirm('Hapus "' + (nama || "anggota ini") + '" dari struktur OSIS?')) return;
       try {
-        const res = await apiPost({ action: "savePengurus", sessionToken: sessionTokenAktif, payload: payload });
-        btn.disabled = false;
-        btn.innerText = "Simpan Data";
+        const res = await apiPost({
+          action: "deleteStruktur",
+          sessionToken: sessionTokenAktif,
+          rowIndex: rowIndex,
+          actorName: actorAktif
+        });
         if (res && res.success) {
-          bootstrap.Modal.getInstance(document.getElementById("modalPgForm")).hide();
-          muatDataPengurus();
           muatStrukturOSIS();
         } else {
           if (res && res.needAuth) kunciModeKelola();
-          alert((res && res.message) || "Gagal menyimpan data.");
+          alert((res && res.message) || "Gagal menghapus anggota struktur.");
         }
       } catch (e) {
-        btn.disabled = false;
-        btn.innerText = "Simpan Data";
         alert("Kesalahan jaringan: " + e.message);
       }
     }
 
+    async function simpanDataStruktur() {
+      if (!_isPengelolaStrukturSah()) {
+        alert("Hanya Adieb Sandi Bestari dan Maria Oktafiani Anung yang berhak menyimpan perubahan struktur & foto.");
+        return;
+      }
+
+      const btn = document.getElementById("st-btn-save");
+      const rawRow = Number(document.getElementById("st-row-index").value || 0);
+      const itemLama = rawRow ? dataStruktur.find(d => Number(d.rowIndex) === rawRow) : null;
+      const urutanFinal = itemLama
+        ? Number(itemLama.urutan || rawRow)
+        : (dataStruktur.reduce((m, d) => Math.max(m, Number(d.urutan || 0)), 0) + 1);
+
+      const payload = {
+        actorName: actorAktif,
+        rowIndex: rawRow || undefined,
+        urutan: urutanFinal,
+        kategori: document.getElementById("st-kategori").value.trim(),
+        jabatan: document.getElementById("st-jabatan").value.trim(),
+        nama: document.getElementById("st-nama").value.trim(),
+        kelas: document.getElementById("st-kelas").value.trim(),
+        foto: document.getElementById("st-foto").value
+      };
+      btn.disabled = true;
+      btn.innerText = "Menyimpan...";
+      try {
+        const res = await apiPost({ action: "saveStruktur", sessionToken: sessionTokenAktif, payload: payload });
+        btn.disabled = false;
+        btn.innerText = "Simpan Foto";
+        if (res && res.success) {
+          bootstrap.Modal.getInstance(document.getElementById("modalStrukturForm")).hide();
+          muatStrukturOSIS();
+        } else {
+          if (res && res.needAuth) kunciModeKelola();
+          alert((res && res.message) || "Gagal menyimpan data struktur.");
+        }
+      } catch (e) {
+        btn.disabled = false;
+        btn.innerText = "Simpan Foto";
+        alert("Kesalahan jaringan: " + e.message);
+      }
+    }
     async function konfirmasiHapus(rowIndex, nama) {
       if (!confirm('Hapus "' + nama + '" dari database pengurus?')) return;
       const res = await apiPost({ action: "deletePengurus", sessionToken: sessionTokenAktif, rowIndex: rowIndex });
