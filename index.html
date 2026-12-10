@@ -559,7 +559,6 @@
 </head>
 <body>
 
-  <!-- Top Info Bar -->
   <div class="top-ticker">
     <div class="container d-flex justify-content-between align-items-center gap-2">
       <marquee behavior="scroll" direction="left" scrollamount="4" class="mb-0">
@@ -572,7 +571,6 @@
     </div>
   </div>
 
-  <!-- Navbar -->
   <nav class="navbar navbar-pro sticky-top">
     <div class="container d-flex justify-content-between align-items-center">
       <div class="d-flex align-items-center gap-2">
@@ -592,7 +590,6 @@
     </div>
   </nav>
 
-  <!-- Executive Hero Banner -->
   <section class="hero-banner">
     <div class="hero-grid-pattern"></div>
     <div class="container position-relative">
@@ -620,7 +617,6 @@
     </div>
   </section>
 
-  <!-- Dashboard KPI Summary Cards -->
   <div class="container kpi-wrapper mb-4">
     <div class="row g-3">
       <div class="col-xl-3 col-md-6">
@@ -689,7 +685,6 @@
     </div>
   </div>
 
-  <!-- Struktur Pimpinan Inti di Halaman Utama -->
   <div class="container mb-4">
     <div class="home-struktur-preview">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -707,7 +702,6 @@
     </div>
   </div>
 
-  <!-- Main Navigation Tabs -->
   <div class="container mb-4">
     <div class="d-flex justify-content-center justify-content-md-start">
       <ul class="nav portal-tabs" id="portalTab" role="tablist">
@@ -735,11 +729,9 @@
     </div>
   </div>
 
-  <!-- Tab Contents -->
   <div class="container mb-5">
     <div class="tab-content" id="portalTabContent">
 
-      <!-- TAB 1: MODUL LAYANAN -->
       <div class="tab-pane fade show active" id="pane-modul" role="tabpanel">
         <div class="row g-4">
           <div class="col-lg-4 col-md-6">
@@ -810,7 +802,6 @@
         </div>
       </div>
 
-      <!-- TAB 2: DATABASE PENGURUS OSIS -->
       <div class="tab-pane fade" id="pane-pengurus" role="tabpanel">
         <div class="content-panel">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
@@ -885,7 +876,6 @@
         </div>
       </div>
 
-      <!-- TAB 3: BAGAN STRUKTUR ORGANISASI -->
       <div class="tab-pane fade" id="pane-struktur" role="tabpanel">
         <div class="content-panel">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 no-print">
@@ -920,7 +910,6 @@
         </div>
       </div>
 
-      <!-- TAB 4: KALENDER PROKER -->
       <div class="tab-pane fade" id="pane-kalender" role="tabpanel">
         <div class="content-panel">
           <div class="mb-3">
@@ -939,7 +928,6 @@
     </div>
   </div>
 
-  <!-- Footer -->
   <footer class="portal-footer">
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
       <div>
@@ -954,7 +942,6 @@
     </div>
   </footer>
 
-  <!-- Modal Info Segera Hadir -->
   <div class="modal fade" id="modalSegeraHadir" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-sm">
       <div class="modal-content border-0 shadow" style="border-radius: 16px;">
@@ -968,7 +955,6 @@
     </div>
   </div>
 
-  <!-- Modal Biometrik & Sandi Terpadu -->
   <div class="modal fade" id="modalPgPin" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-sm">
       <div class="modal-content border-0 shadow" style="border-radius: 16px;">
@@ -1008,7 +994,6 @@
     </div>
   </div>
 
-  <!-- Modal Tambah / Edit Pengurus -->
   <div class="modal fade" id="modalPgForm" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 shadow" style="border-radius: 16px;">
@@ -1046,7 +1031,6 @@
     </div>
   </div>
 
-  <!-- Modal Ganti Foto Pengurus -->
   <div class="modal fade" id="modalStrukturForm" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 shadow" style="border-radius: 16px;">
@@ -1083,7 +1067,6 @@
   </div>
 
   <script>
-    // GANTI URL DI BAWAH INI DENGAN URL WEB APP (/exec) GOOGLE APPS SCRIPT ANDA
     const API_URL = "https://script.google.com/macros/s/AKfycbx-8918i0KJO9QeXJrwnC8DtyOVEYIewEKFFv9ya-oHrttJ0AzGeZ9VcgbJML5s18JO/exec";
     const BG_SEKOLAH_URL = "https://drive.google.com/thumbnail?id=18c5WbWMWVjlMet0Ah0htbLtynLwjOSa7&sz=w1600";
     const LOCAL_CRED_KEY = "EOSIS_WEBAUTHN_CRED_ID_V1";
@@ -1094,10 +1077,34 @@
     let actorAktif = "";
     let pendingActionAfterAuth = null;
 
-    async function apiGet(action) {
-      const url = `${API_URL}?action=${encodeURIComponent(action)}&_t=${Date.now()}`;
-      const resp = await fetch(url, { method: "GET" });
-      return await resp.json();
+    function apiGet(action) {
+      return new Promise((resolve, reject) => {
+        const cbName = "eos_cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const script = document.createElement("script");
+        const timer = setTimeout(() => {
+          bersih();
+          reject(new Error("Timeout mengambil data dari server."));
+        }, 15000);
+
+        function bersih() {
+          clearTimeout(timer);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = function(data) {
+          bersih();
+          resolve(data);
+        };
+
+        script.onerror = function() {
+          bersih();
+          reject(new Error("Gagal memuat skrip API."));
+        };
+
+        script.src = `${API_URL}?action=${encodeURIComponent(action)}&callback=${cbName}&_t=${Date.now()}`;
+        document.body.appendChild(script);
+      });
     }
 
     async function apiPost(payload) {
