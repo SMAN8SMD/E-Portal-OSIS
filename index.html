@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Portal E-OSIS SMAN 8 Samarinda</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --navy-950: #071324;
+      --navy-900: #0f2544;
+      --navy-800: #183663;
+      --blue-600: #1d4ed8;
+      --blue-500: #2563eb;
+      --amber-500: #d97706;
+      --surface-bg: #eef2f7;
+      --surface-card: #ffffff;
+      --border-hairline: #dbe3ee;
+      --ink-primary: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+    }
+
+    @page {
+      size: A4 landscape;
+      margin: 6mm;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--surface-bg);
+      color: var(--ink-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .top-ticker {
+      background: var(--navy-950);
+      color: #cbd5e1;
+      font-size: 0.75rem;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .navbar-pro {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 10px 0;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.03);
+    }
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 50%;
+      padding: 2px;
+      border: 1px solid var(--border-hairline);
+    }
+    .clock-pill {
+      background: #f8fafc;
+      color: var(--navy-900);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .hero-banner {
+      background:
+        linear-gradient(120deg, rgba(7, 19, 36, 0.96) 0%, rgba(15, 37, 68, 0.92) 55%, rgba(29, 78, 216, 0.85) 100%);
+      color: #ffffff;
+      padding: 34px 0 76px;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 3px solid var(--amber-500);
+    }
+    .hero-grid-pattern {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+      background-size: 22px 22px;
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fde68a;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+    .hero-sub {
+      color: rgba(226, 232, 240, 0.88);
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+    .hero-meta-box {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.78rem;
+      color: #e2e8f0;
+    }
+
+    .kpi-wrapper {
+      margin-top: -48px;
+      position: relative;
+      z-index: 10;
+    }
+    .kpi-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: #93c5fd;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+    .kpi-left-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+    }
+    .kpi-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+    .kpi-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+    .kpi-value {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--navy-900);
+      line-height: 1.25;
+    }
+
+    .home-struktur-preview,
+    .content-panel {
+      background: var(--surface-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .section-kicker {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--blue-600);
+      margin-bottom: 2px;
+    }
+
+    .inti-mini-card {
+      background: #f8fafc;
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 100%;
+      overflow: visible;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .inti-mini-card:hover {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+
+    .portal-tabs {
+      background: var(--surface-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      padding: 5px;
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+    .portal-tabs .nav-link {
+      color: var(--ink-secondary);
+      font-weight: 700;
+      font-size: 0.84rem;
+      border-radius: 8px;
+      padding: 9px 15px;
+      transition: all 0.18s ease;
+    }
+    .portal-tabs .nav-link:hover {
+      color: var(--navy-900);
+      background: #f1f5f9;
+    }
+    .portal-tabs .nav-link.active {
+      background: var(--navy-900);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 37, 68, 0.22);
+    }
+
+    .module-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 20px;
+      text-decoration: none;
+      color: var(--ink-primary);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .module-card:hover {
+      transform: translateY(-3px);
+      border-color: #60a5fa;
+      box-shadow: 0 10px 22px rgba(15, 37, 68, 0.08);
+    }
+    .module-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      margin-bottom: 14px;
+    }
+    .module-title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 5px;
+      color: var(--navy-900);
+    }
+    .module-desc {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+      flex-grow: 1;
+      margin-bottom: 14px;
+    }
+    .module-footer {
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .calendar-frame {
+      width: 100%;
+      height: 520px;
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      background: #ffffff;
+    }
+
+    .org-canvas-bg {
+      position: relative;
+      border-radius: 16px;
+      padding: 26px 18px 24px;
+      overflow: hidden;
+      border: 1px solid #93c5fd;
+      background-color: var(--navy-900);
+      background-image:
+        linear-gradient(180deg, rgba(7, 19, 36, 0.86) 0%, rgba(15, 37, 68, 0.76) 45%, rgba(238, 242, 247, 0.94) 100%),
+        var(--bagan-bg-image, none);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .bagan-banner-header {
+      text-align: center;
+      color: #ffffff;
+      margin-bottom: 18px;
+    }
+    .bagan-banner-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fde68a;
+      padding: 4px 14px;
+      border-radius: 50px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .tier-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--navy-950);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 4px 12px;
+      border-radius: 50px;
+      margin-bottom: 10px;
+    }
+
+    .connector-v {
+      width: 2px;
+      height: 14px;
+      background: linear-gradient(180deg, #93c5fd, #2563eb);
+      margin: 0 auto;
+    }
+    .connector-h {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #60a5fa, transparent);
+      width: 82%;
+      margin: 0 auto 8px;
+    }
+
+    .popout-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-top: 18px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 18px rgba(15, 37, 68, 0.15);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .popout-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--blue-500);
+    }
+    .popout-card.utama {
+      background: linear-gradient(135deg, #fffbeb 0%, #ffffff 55%, #eff6ff 100%);
+      border: 2px solid #f59e0b;
+    }
+
+    .popout-frame {
+      position: relative;
+      margin-top: -26px;
+      margin-bottom: -4px;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+    .popout-avatar {
+      width: 64px;
+      height: 70px;
+      border-radius: 18px 18px 50% 50%;
+      object-fit: cover;
+      object-position: top center;
+      border: 2.5px solid #ffffff;
+      outline: 2px solid #2563eb;
+      box-shadow: 0 8px 16px rgba(15, 37, 68, 0.24);
+      background: linear-gradient(135deg, #0f2544 0%, #2563eb 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+    .popout-card.utama .popout-avatar {
+      width: 72px;
+      height: 78px;
+      outline-color: #f59e0b;
+    }
+    .popout-avatar-sm {
+      width: 44px;
+      height: 48px;
+      border-radius: 14px 14px 50% 50%;
+      object-fit: cover;
+      object-position: top center;
+      border: 2px solid #ffffff;
+      outline: 2px solid #3b82f6;
+      box-shadow: 0 6px 12px rgba(15, 37, 68, 0.18);
+      background: linear-gradient(135deg, #1b3b6f 0%, #2563eb 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.78rem;
+      flex-shrink: 0;
+    }
+    .popout-badge {
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy-950);
+      color: #fde68a;
+      font-size: 0.56rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 50px;
+      white-space: nowrap;
+      border: 1px solid #fbbf24;
+    }
+
+    .org-role {
+      font-size: 0.64rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      color: var(--blue-600);
+      margin-bottom: 1px;
+    }
+    .popout-card.utama .org-role { color: #b45309; }
+    .org-name { font-weight: 700; font-size: 0.82rem; line-height: 1.2; color: var(--navy-900); }
+    .org-edit-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      padding: 1px 6px;
+      font-size: 0.68rem;
+      border-radius: 6px;
+      z-index: 4;
+    }
+
+    .bidang-landscape-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 10px 12px;
+      height: 100%;
+      box-shadow: 0 6px 16px rgba(15, 37, 68, 0.12);
+    }
+    .bidang-landscape-header {
+      background: linear-gradient(135deg, var(--navy-900) 0%, var(--blue-600) 100%);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .bidang-member-row {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 5px 8px;
+      margin-top: 10px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .bidang-member-row:first-of-type { margin-top: 4px; }
+
+    @media print {
+      .top-ticker, .navbar-pro, .hero-banner, .kpi-wrapper, .home-struktur-preview, .portal-tabs, .no-print, .portal-footer {
+        display: none !important;
+      }
+      html, body {
+        width: 100%;
+        height: auto;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+      .container, .tab-content, .tab-pane, .content-panel {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      .org-canvas-bg {
+        padding: 10px 12px !important;
+        border-radius: 10px !important;
+        transform: scale(0.72);
+        transform-origin: top center;
+        width: 138.88%;
+        margin-left: -19.44% !important;
+      }
+    }
+
+    .portal-footer {
+      margin-top: auto;
+      background: var(--surface-card);
+      border-top: 1px solid var(--border-hairline);
+      padding: 20px 0;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+    .social-link {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: var(--navy-900);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+    .social-link:hover {
+      background: var(--navy-900);
+      color: #ffffff;
+    }
+
+    @media (max-width: 768px) {
+      .portal-tabs { width: 100%; }
+      .portal-tabs .nav-link { padding: 8px 10px; font-size: 0.78rem; flex: 1 1 45%; text-align: center; }
+      .hero-banner { padding: 26px 0 64px; }
+      .org-canvas-bg { padding: 20px 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Info Bar -->
+  <div class="top-ticker">
+    <div class="container d-flex justify-content-between align-items-center gap-2">
+      <marquee behavior="scroll" direction="left" scrollamount="4" class="mb-0">
+        <i class="bi bi-megaphone-fill text-warning me-2"></i>
+        Sistem Informasi Manajemen OSIS SMA Negeri 8 Samarinda &bull; Periode Kepengurusan 2026/2027 &bull; Akses E-Presensi Scan Wajah di Modul Layanan.
+      </marquee>
+      <span class="d-none d-lg-inline text-nowrap fw-semibold text-info">
+        <i class="bi bi-patch-check-fill me-1"></i> E-OSIS v2.6
+      </span>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-pro sticky-top">
+    <div class="container d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-2">
+        <img src="https://drive.google.com/thumbnail?id=1dt3pratoii18xe-3Adb8FFFSWU_94Mk3&sz=w100" class="brand-logo" alt="Logo SMAN 8">
+        <img src="https://drive.google.com/thumbnail?id=1J3OLX0NFcMfKIRlD7qt0gStSR9FiYXpz&sz=w100" class="brand-logo" alt="Logo OSIS">
+        <div class="ms-1">
+          <div class="fw-extrabold lh-1" style="color: var(--navy-900); font-size: 1.02rem; letter-spacing: 0.2px;">PORTAL E-OSIS</div>
+          <small class="text-muted fw-medium" style="font-size: 0.74rem;">SMA Negeri 8 Samarinda &bull; Kalimantan Timur</small>
+        </div>
+      </div>
+      <div class="clock-pill d-none d-md-flex align-items-center gap-2">
+        <i class="bi bi-clock-fill text-primary"></i>
+        <span id="jam-digital">00:00:00</span>
+        <span class="text-muted">&bull;</span>
+        <span id="tanggal-hari-ini">Memuat tanggal...</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Executive Hero Banner -->
+  <section class="hero-banner">
+    <div class="hero-grid-pattern"></div>
+    <div class="container position-relative">
+      <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+          <div class="hero-badge">
+            <i class="bi bi-shield-check"></i> Sistem Administrasi &amp; Kepengurusan Terpadu
+          </div>
+          <h2 class="fw-extrabold mb-1" id="sapaan-waktu">Selamat Datang, Pengurus OSIS!</h2>
+          <p class="hero-sub mb-0" style="max-width: 660px;">
+            Pusat tata kelola persuratan, anggaran RKA, rekap kedisiplinan siswa, database kepengurusan, serta bagan struktur organisasi OSIS SMA Negeri 8 Samarinda.
+          </p>
+        </div>
+        <div class="col-lg-4 d-none d-lg-block">
+          <div class="hero-meta-box">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-bold text-warning small"><i class="bi bi-building-gear me-1"></i> Satuan Pendidikan</span>
+              <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-50">Aktif</span>
+            </div>
+            <div class="fw-bold text-white mb-1">SMA Negeri 8 Samarinda</div>
+            <div class="small text-slate-300">Masa Bhakti 2026/2027 &bull; Biometrik Passkey Aktif</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dashboard KPI Summary Cards -->
+  <div class="container kpi-wrapper mb-4">
+    <div class="row g-3">
+      <div class="col-xl-3 col-md-6">
+        <div class="kpi-card">
+          <div class="kpi-left-bar" style="background: #059669;"></div>
+          <div class="d-flex align-items-center gap-3">
+            <div class="kpi-icon" style="background: #ecfdf5; color: #059669;">
+              <i class="bi bi-cash-stack"></i>
+            </div>
+            <div>
+              <div class="kpi-label">Anggaran RKA</div>
+              <div class="kpi-value" id="dash-anggaran">Memuat...</div>
+              <div class="small fw-semibold text-success" id="dash-kegiatan">- Kegiatan</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-md-6">
+        <div class="kpi-card">
+          <div class="kpi-left-bar" style="background: #1d4ed8;"></div>
+          <div class="d-flex align-items-center gap-3">
+            <div class="kpi-icon" style="background: #eff6ff; color: #1d4ed8;">
+              <i class="bi bi-award-fill"></i>
+            </div>
+            <div>
+              <div class="kpi-label">Kelas Terdisiplin</div>
+              <div class="kpi-value" id="dash-kelas">Memuat...</div>
+              <div class="small fw-semibold text-primary" id="dash-skor">Skor: -</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-md-6">
+        <div class="kpi-card">
+          <div class="kpi-left-bar" style="background: #dc2626;"></div>
+          <div class="d-flex align-items-center gap-3">
+            <div class="kpi-icon" style="background: #fef2f2; color: #dc2626;">
+              <i class="bi bi-exclamation-octagon-fill"></i>
+            </div>
+            <div>
+              <div class="kpi-label">Pelanggaran (<span id="dash-periode">Bulan Ini</span>)</div>
+              <div class="kpi-value" id="dash-pelanggaran">Memuat...</div>
+              <div class="small fw-semibold text-danger">Rekap E-Disiplin</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-3 col-md-6">
+        <div class="kpi-card">
+          <div class="kpi-left-bar" style="background: #4f46e5;"></div>
+          <div class="d-flex align-items-center gap-3">
+            <div class="kpi-icon" style="background: #eef2ff; color: #4f46e5;">
+              <i class="bi bi-people-fill"></i>
+            </div>
+            <div>
+              <div class="kpi-label">Pengurus OSIS Aktif</div>
+              <div class="kpi-value" id="dash-pengurus-aktif">Memuat...</div>
+              <div class="small fw-semibold" style="color: #4f46e5;">Periode 2026/2027</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Struktur Pimpinan Inti di Halaman Utama -->
+  <div class="container mb-4">
+    <div class="home-struktur-preview">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <div class="section-kicker">Kepengurusan Inti 2026/2027</div>
+          <h5 class="fw-extrabold mb-0" style="color: var(--navy-900);">Struktur Pimpinan Inti OSIS SMAN 8 Samarinda</h5>
+        </div>
+        <button type="button" class="btn btn-dark btn-sm rounded-3 px-3 fw-semibold" style="background: var(--navy-900);" onclick="bukaTabStrukturLengkap()">
+          <i class="bi bi-diagram-3 me-1"></i> Bagan Lengkap (Bidang 1–9)
+        </button>
+      </div>
+      <div id="home-struktur-inti">
+        <div class="text-center text-muted py-3 small">Memuat struktur pimpinan inti...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Navigation Tabs -->
+  <div class="container mb-4">
+    <div class="d-flex justify-content-center justify-content-md-start">
+      <ul class="nav portal-tabs" id="portalTab" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="tab-modul" data-bs-toggle="pill" data-bs-target="#pane-modul" type="button" role="tab">
+            <i class="bi bi-grid-1x2-fill me-1"></i> Modul Layanan
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-pengurus" data-bs-toggle="pill" data-bs-target="#pane-pengurus" type="button" role="tab">
+            <i class="bi bi-people-fill me-1"></i> Data Pengurus
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-struktur" data-bs-toggle="pill" data-bs-target="#pane-struktur" type="button" role="tab">
+            <i class="bi bi-diagram-3-fill me-1"></i> Struktur Organisasi
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-kalender" data-bs-toggle="pill" data-bs-target="#pane-kalender" type="button" role="tab">
+            <i class="bi bi-calendar3-event-fill me-1"></i> Kalender Proker
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Tab Contents -->
+  <div class="container mb-5">
+    <div class="tab-content" id="portalTabContent">
+
+      <!-- TAB 1: MODUL LAYANAN -->
+      <div class="tab-pane fade show active" id="pane-modul" role="tabpanel">
+        <div class="row g-4">
+          <div class="col-lg-4 col-md-6">
+            <a href="https://adiebsandi28.github.io/absen-wajah/" target="_blank" class="module-card">
+              <div class="module-icon" style="background: #ecfdf5; color: #059669;"><i class="bi bi-person-bounding-box"></i></div>
+              <div class="module-title">E-Presensi (Scan Wajah)</div>
+              <div class="module-desc">Absensi kehadiran siswa berbasis pengenalan wajah (GitHub) dengan verifikasi kamera cepat dan terintegrasi otomatis.</div>
+              <div class="module-footer text-success">
+                <span>Buka Scan Wajah</span><i class="bi bi-arrow-up-right"></i>
+              </div>
+            </a>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <a href="https://script.google.com/macros/s/AKfycbwluG0wmvO5su19W_9nREQ_yHWFvmBbU5RrKDN-YCusADJw-IEXCFvJnMDJ326eGRpn/exec" target="_blank" class="module-card">
+              <div class="module-icon" style="background: #fef2f2; color: #dc2626;"><i class="bi bi-shield-check"></i></div>
+              <div class="module-title">E-Disiplin</div>
+              <div class="module-desc">Manajemen poin kedisiplinan siswa, rekap bulanan, dan pemantauan Leaderboard Pahlawan Pagi.</div>
+              <div class="module-footer text-danger">
+                <span>Buka Aplikasi</span><i class="bi bi-arrow-up-right"></i>
+              </div>
+            </a>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <a href="https://script.google.com/macros/s/AKfycbxjbw9403qmbN5ifWTJSchm9E08ll5uoD85OjEPqtbgR_7X2Lq5aQE-ml3ALfnnlKQchg/exec" target="_blank" class="module-card">
+              <div class="module-icon" style="background: #fffbeb; color: #d97706;"><i class="bi bi-cash-coin"></i></div>
+              <div class="module-title">E-Proposal &amp; RKA</div>
+              <div class="module-desc">Penyusunan RKA digital, arsip anggaran kegiatan, dan cetak dokumen pengajuan dana OSIS.</div>
+              <div class="module-footer" style="color: #d97706;">
+                <span>Buka Aplikasi</span><i class="bi bi-arrow-up-right"></i>
+              </div>
+            </a>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <a href="https://script.google.com/macros/s/AKfycbw8rFq2emNCzofSMrKeUeVBvvzhlNEdPZ4MqH_-f0y9GUZ1AM7oPJmpXhlfM79-2MjLvg/exec" target="_blank" class="module-card">
+              <div class="module-icon" style="background: #eff6ff; color: #1d4ed8;"><i class="bi bi-envelope-paper"></i></div>
+              <div class="module-title">E-Surat &amp; Administrasi</div>
+              <div class="module-desc">Generator surat resmi otomatis (Dispensasi, Peminjaman Barang, Undangan Rapat, Izin) sinkron dengan data pengurus.</div>
+              <div class="module-footer text-primary">
+                <span>Buka Aplikasi</span><i class="bi bi-arrow-up-right"></i>
+              </div>
+            </a>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <a href="javascript:void(0)" onclick="infoSegeraHadir('E-Media & PDD')" class="module-card">
+              <div class="module-icon" style="background: #eef2ff; color: #4f46e5;"><i class="bi bi-camera-reels"></i></div>
+              <div class="module-title">E-Media &amp; PDD</div>
+              <div class="module-desc">Portal koordinasi tim Publikasi, Dokumentasi, dan Desain (PDD) untuk seluruh kegiatan sekolah.</div>
+              <div class="module-footer text-muted">
+                <span>Segera Hadir</span><i class="bi bi-clock-history"></i>
+              </div>
+            </a>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <a href="javascript:void(0)" onclick="infoSegeraHadir('E-Event & Sponsor')" class="module-card">
+              <div class="module-icon" style="background: #f0f9ff; color: #0284c7;"><i class="bi bi-calendar2-star"></i></div>
+              <div class="module-title">E-Event &amp; Sponsor</div>
+              <div class="module-desc">Manajemen progres acara besar (<i>Classmeet</i>, HUT Sekolah) dan pelacakan proposal <i>sponsorship</i>.</div>
+              <div class="module-footer text-muted">
+                <span>Segera Hadir</span><i class="bi bi-clock-history"></i>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: DATABASE PENGURUS OSIS -->
+      <div class="tab-pane fade" id="pane-pengurus" role="tabpanel">
+        <div class="content-panel">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+              <div class="section-kicker">Basis Data Keanggotaan</div>
+              <h5 class="fw-extrabold mb-0" style="color: var(--navy-900);">
+                Database Pengurus OSIS
+                <span class="badge bg-primary-subtle text-primary rounded-pill ms-1" id="pg-count-aktif">0 Aktif</span>
+              </h5>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-light border btn-sm rounded-3 px-3" onclick="muatDataPengurus()" title="Segarkan data">
+                <i class="bi bi-arrow-clockwise"></i> Sinkron
+              </button>
+              <button type="button" class="btn btn-outline-primary btn-sm rounded-3 px-3 fw-semibold" id="pg-btn-lock" onclick="jalankanAksiTerproteksi('bukaKelola')">
+                <i class="bi bi-fingerprint me-1"></i> Mode Kelola (Biometrik)
+              </button>
+              <div id="pg-admin-bar" class="d-none gap-2 flex-wrap align-items-center">
+                <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2" id="pg-otorisasi-label"></span>
+                <button type="button" class="btn btn-warning btn-sm rounded-3 px-3 fw-semibold" onclick="jalankanAksiTerproteksi('naikKelas')">
+                  <i class="bi bi-arrow-up-circle me-1"></i> Naik Kelas Massal
+                </button>
+                <button type="button" class="btn btn-primary btn-sm rounded-3 px-3 fw-semibold" onclick="jalankanAksiTerproteksi('tambahPengurus')">
+                  <i class="bi bi-person-plus-fill me-1"></i> Tambah Pengurus
+                </button>
+                <button type="button" class="btn btn-outline-danger btn-sm rounded-3 px-3" onclick="kunciModeKelola()">
+                  <i class="bi bi-lock-fill"></i> Kunci
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-md-6">
+              <div class="input-group input-group-sm">
+                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                <input type="text" id="pg-search" class="form-control border-start-0" placeholder="Cari nama, NIS, atau kelas..." oninput="renderTabelPengurus()">
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <select id="pg-filter-kelas" class="form-select form-select-sm" onchange="renderTabelPengurus()">
+                <option value="">Semua Kelas</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-3">
+              <select id="pg-filter-status" class="form-select form-select-sm" onchange="renderTabelPengurus()">
+                <option value="Aktif" selected>Status: Aktif</option>
+                <option value="">Semua Status</option>
+                <option value="Alumni">Alumni</option>
+                <option value="Nonaktif">Nonaktif</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive" style="max-height: 440px; overflow-y: auto;">
+            <table class="table table-hover align-middle mb-0" style="font-size: 0.88rem;">
+              <thead class="table-light sticky-top">
+                <tr>
+                  <th style="width: 50px;">No</th>
+                  <th>Nama Lengkap</th>
+                  <th>NIS</th>
+                  <th>Kelas</th>
+                  <th>Status</th>
+                  <th class="text-center pg-col-aksi d-none" style="width: 110px;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="pg-tbody">
+                <tr><td colspan="6" class="text-center text-muted py-4">Memuat data pengurus...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: BAGAN STRUKTUR ORGANISASI -->
+      <div class="tab-pane fade" id="pane-struktur" role="tabpanel">
+        <div class="content-panel">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 no-print">
+            <div>
+              <div class="section-kicker">Tata Kelola Organisasi</div>
+              <h5 class="fw-extrabold mb-0" style="color: var(--navy-900);">
+                Struktur Kepengurusan OSIS 2026/2027
+              </h5>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-light border btn-sm rounded-3 px-3" onclick="muatStrukturOSIS()" title="Muat ulang bagan">
+                <i class="bi bi-arrow-clockwise"></i> Segarkan
+              </button>
+              <button type="button" class="btn btn-dark btn-sm rounded-3 px-3 fw-semibold" style="background: var(--navy-900);" onclick="cetakSatuHalamanLandscape()">
+                <i class="bi bi-printer me-1"></i> Cetak 1 Halaman (Landscape)
+              </button>
+              <button type="button" class="btn btn-outline-primary btn-sm rounded-3 px-3 fw-semibold" id="st-btn-lock" onclick="jalankanAksiTerproteksi('bukaKelola')">
+                <i class="bi bi-fingerprint me-1"></i> Akses Kelola &amp; Foto
+              </button>
+              <div id="st-admin-bar" class="d-none gap-2 flex-wrap align-items-center">
+                <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2" id="st-otorisasi-label"></span>
+                <button type="button" class="btn btn-outline-danger btn-sm rounded-3 px-3" onclick="kunciModeKelola()">
+                  <i class="bi bi-lock"></i> Keluar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="struktur-container" class="org-canvas-bg">
+            <div class="text-center text-white py-5">Memuat bagan struktur organisasi...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: KALENDER PROKER -->
+      <div class="tab-pane fade" id="pane-kalender" role="tabpanel">
+        <div class="content-panel">
+          <div class="mb-3">
+            <div class="section-kicker">Agenda &amp; Jadwal</div>
+            <h5 class="fw-extrabold mb-0" style="color: var(--navy-900);">Kalender Proker &amp; Agenda OSIS</h5>
+          </div>
+          <iframe 
+            class="calendar-frame"
+            src="https://calendar.google.com/calendar/embed?src=5da579fd101e7ef289f5b6803172e0f39f2186fa47d7c4c8c0d1b9c5b75f8981%40group.calendar.google.com&ctz=Asia%2FMakassar" 
+            frameborder="0" 
+            scrolling="no">
+          </iframe>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="portal-footer">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <div class="fw-bold text-dark">Organisasi Siswa Intra Sekolah (OSIS) SMA Negeri 8 Samarinda</div>
+        <small>&copy; 2026 &bull; Samarinda, Kalimantan Timur</small>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="https://www.instagram.com/sman_8_smd" target="_blank" class="social-link" title="Instagram SMAN 8"><i class="bi bi-instagram"></i></a>
+        <a href="https://www.youtube.com/@sman8samarindaofficial163" target="_blank" class="social-link" title="YouTube SMAN 8"><i class="bi bi-youtube"></i></a>
+        <a href="https://sman8smd.sch.id" target="_blank" class="social-link" title="Website Resmi"><i class="bi bi-globe2"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Info Segera Hadir -->
+  <div class="modal fade" id="modalSegeraHadir" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 shadow" style="border-radius: 16px;">
+        <div class="modal-body text-center p-4">
+          <div class="mb-2 text-primary fs-2"><i class="bi bi-tools"></i></div>
+          <h6 class="fw-bold mb-2" id="judulModul">Modul</h6>
+          <p class="text-muted small mb-3">Modul ini sedang dalam tahap pengembangan dan akan segera tersedia.</p>
+          <button type="button" class="btn btn-primary btn-sm px-4 rounded-pill" data-bs-dismiss="modal">Mengerti</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Biometrik & Sandi Terpadu -->
+  <div class="modal fade" id="modalPgPin" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 shadow" style="border-radius: 16px;">
+        <div class="modal-body p-4 text-center">
+          <div class="mb-2 text-primary fs-2"><i class="bi bi-fingerprint"></i></div>
+          <h6 class="fw-bold mb-1">Verifikasi Biometrik / Akses</h6>
+          <p class="text-muted small mb-3">Sidik Jari, Wajah, atau Sandi Akun</p>
+
+          <button type="button" class="btn btn-primary btn-sm w-100 rounded-pill fw-semibold mb-3 py-2" id="btn-login-biometrik" onclick="loginDenganBiometrik()">
+            <i class="bi bi-fingerprint me-1"></i> Masuk dengan Sidik Jari / Wajah
+          </button>
+
+          <hr class="my-2">
+          <div class="small text-muted mb-2">Atau verifikasi sandi &amp; daftarkan biometrik HP ini:</div>
+
+          <form id="form-akses-pin" method="post" action="javascript:void(0)" onsubmit="loginDenganPinDanDaftarBiometrik(); return false;">
+            <label for="pg-input-akun" class="form-label small fw-semibold text-start w-100 mb-1">Akun</label>
+            <select id="pg-input-akun" name="username" autocomplete="username" class="form-select form-select-sm mb-2">
+              <option value="Adieb Sandi Bestari">Adieb Sandi Bestari</option>
+              <option value="Maria Oktafiani Anung">Maria Oktafiani Anung</option>
+              <option value="Pengurus Inti OSIS">Pengurus Inti OSIS</option>
+            </select>
+
+            <label for="pg-input-pin" class="form-label small fw-semibold text-start w-100 mb-1">PIN / Password</label>
+            <input type="password" id="pg-input-pin" name="password" autocomplete="current-password" class="form-control form-control-sm text-center rounded-3 mb-2" placeholder="Masukkan PIN / Password...">
+
+            <div id="pg-pin-error" class="text-danger small mb-2 d-none"></div>
+            <button type="submit" class="btn btn-outline-primary btn-sm w-100 rounded-pill fw-semibold mb-1" id="btn-submit-pin">
+              Verifikasi Sandi
+            </button>
+            <button type="button" class="btn btn-outline-success btn-sm w-100 rounded-pill fw-semibold" id="btn-daftar-biometrik" onclick="daftarkanBiometrikPerangkat()">
+              <i class="bi bi-person-check-fill me-1"></i> Daftarkan Biometrik Perangkat Ini
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah / Edit Pengurus -->
+  <div class="modal fade" id="modalPgForm" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow" style="border-radius: 16px;">
+        <div class="modal-header border-0 pb-0">
+          <h6 class="modal-title fw-bold" id="pg-form-title">Tambah Pengurus OSIS</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="pg-row-index">
+          <div class="mb-2">
+            <label class="form-label small fw-semibold mb-1">Nama Lengkap</label>
+            <input type="text" id="pg-nama" class="form-control form-control-sm" placeholder="Contoh: AHMAD ZAKY">
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6">
+              <label class="form-label small fw-semibold mb-1">NIS</label>
+              <input type="text" id="pg-nis" class="form-control form-control-sm" placeholder="Contoh: 7172">
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold mb-1">Kelas</label>
+              <input type="text" id="pg-kelas" class="form-control form-control-sm" placeholder="Contoh: XI-1">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold mb-1">Status</label>
+            <select id="pg-status" class="form-select form-select-sm">
+              <option value="Aktif">Aktif</option>
+              <option value="Nonaktif">Nonaktif</option>
+              <option value="Alumni">Alumni</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm w-100 rounded-pill fw-semibold" id="pg-btn-save" onclick="simpanDataPengurus()">Simpan Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Ganti Foto Pengurus -->
+  <div class="modal fade" id="modalStrukturForm" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow" style="border-radius: 16px;">
+        <div class="modal-header border-0 pb-0">
+          <h6 class="modal-title fw-bold" id="st-form-title">Ganti Foto Pengurus</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="st-row-index">
+          <input type="hidden" id="st-kategori">
+          <input type="hidden" id="st-jabatan">
+          <input type="hidden" id="st-nama">
+          <input type="hidden" id="st-kelas">
+
+          <div class="p-3 rounded-3 mb-3 text-center" style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);">
+            <div class="small text-primary fw-bold" id="st-info-jabatan">-</div>
+            <div class="fw-bold text-dark fs-6" id="st-info-nama">-</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold mb-1">Pilih Foto dari HP / Galeri</label>
+            <input type="file" id="st-file-foto" class="form-control form-control-sm mb-2" accept="image/*" onchange="prosesFotoKeBase64(this)">
+            <div id="st-upload-status" class="small text-muted mb-1"></div>
+            <input type="hidden" id="st-foto">
+            <div class="d-flex align-items-center gap-2 mt-2">
+              <img id="st-preview-foto" src="" alt="Pratonton" class="d-none" style="width: 58px; height: 64px; object-fit: cover; object-position: top center; border-radius: 16px 16px 50% 50%; border: 2px solid #2563eb;">
+              <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 d-none" id="st-btn-hapus-foto" onclick="kosongkanFotoModal()">Hapus Foto</button>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm w-100 rounded-pill fw-semibold" id="st-btn-save" onclick="simpanDataStruktur()">Simpan Foto</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // GANTI URL DI BAWAH INI DENGAN URL WEB APP (/exec) GOOGLE APPS SCRIPT ANDA
+    const API_URL = "https://script.google.com/macros/s/AKfycbx-8918i0KJO9QeXJrwnC8DtyOVEYIewEKFFv9ya-oHrttJ0AzGeZ9VcgbJML5s18JO/exec";
+    const BG_SEKOLAH_URL = "https://drive.google.com/thumbnail?id=18c5WbWMWVjlMet0Ah0htbLtynLwjOSa7&sz=w1600";
+    const LOCAL_CRED_KEY = "EOSIS_WEBAUTHN_CRED_ID_V1";
+
+    let daftarPengurus = [];
+    let dataStruktur = [];
+    let sessionTokenAktif = "";
+    let actorAktif = "";
+    let pendingActionAfterAuth = null;
+
+    async function apiGet(action) {
+      const url = `${API_URL}?action=${encodeURIComponent(action)}&_t=${Date.now()}`;
+      const resp = await fetch(url, { method: "GET" });
+      return await resp.json();
+    }
+
+    async function apiPost(payload) {
+      const resp = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await resp.json();
+    }
+
+    function _bufferToBase64Url(buf) {
+      const bytes = new Uint8Array(buf);
+      let bin = "";
+      for (let i = 0; i < bytes.byteLength; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function _base64UrlToBuffer(b64url) {
+      const b64 = b64url.replace(/-/g, "+").replace(/_/g, "/");
+      const pad = "=".repeat((4 - (b64.length % 4)) % 4);
+      const bin = atob(b64 + pad);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    function _tampilkanErrorAuth(msg) {
+      const el = document.getElementById("pg-pin-error");
+      el.innerText = msg;
+      el.classList.remove("d-none");
+    }
+
+    function _selesaikanLoginSukses(akun, token) {
+      sessionTokenAktif = token;
+      actorAktif = akun;
+      document.getElementById("pg-pin-error").classList.add("d-none");
+
+      const modalEl = document.getElementById("modalPgPin");
+      const inst = bootstrap.Modal.getInstance(modalEl);
+      if (inst) inst.hide();
+
+      _sinkronkanUIAuth();
+
+      if (pendingActionAfterAuth) {
+        const fn = pendingActionAfterAuth;
+        pendingActionAfterAuth = null;
+        fn();
+      }
+    }
+
+    async function daftarkanBiometrikPerangkat() {
+      if (!window.PublicKeyCredential) {
+        _tampilkanErrorAuth("Perangkat/browser ini tidak mendukung WebAuthn/Passkey.");
+        return;
+      }
+      const akun = document.getElementById("pg-input-akun").value;
+      const pin = document.getElementById("pg-input-pin").value.trim();
+      if (!pin) {
+        _tampilkanErrorAuth("Masukkan PIN/Password sekali untuk mendaftarkan sidik jari/wajah.");
+        return;
+      }
+
+      try {
+        const cek = await apiPost({ action: "verifyPin", akun: akun, pin: pin });
+        if (!cek || !cek.valid) {
+          _tampilkanErrorAuth(cek.message || "Akun atau PIN/Password salah.");
+          return;
+        }
+
+        const challenge = crypto.getRandomValues(new Uint8Array(32));
+        const userId = crypto.getRandomValues(new Uint8Array(16));
+
+        const cred = await navigator.credentials.create({
+          publicKey: {
+            challenge: challenge,
+            rp: { name: "Portal E-OSIS SMAN 8 Samarinda" },
+            user: {
+              id: userId,
+              name: akun.toLowerCase().replace(/\s+/g, ".") + "@sman8smd.sch.id",
+              displayName: akun
+            },
+            pubKeyCredParams: [
+              { type: "public-key", alg: -7 },
+              { type: "public-key", alg: -257 }
+            ],
+            authenticatorSelection: {
+              authenticatorAttachment: "platform",
+              userVerification: "required",
+              residentKey: "preferred"
+            },
+            timeout: 60000
+          }
+        });
+
+        const credentialId = _bufferToBase64Url(cred.rawId);
+        localStorage.setItem(LOCAL_CRED_KEY, credentialId);
+
+        const reg = await apiPost({
+          action: "registerPasskey",
+          akun: akun,
+          pin: pin,
+          credentialId: credentialId,
+          deviceLabel: navigator.platform || "Perangkat"
+        });
+
+        if (reg && reg.success) {
+          alert("Biometrik berhasil didaftarkan di perangkat ini! Berikutnya cukup gunakan Sidik Jari / Wajah.");
+          _selesaikanLoginSukses(reg.akun || akun, reg.sessionToken);
+        } else {
+          _tampilkanErrorAuth(reg.message || "Gagal menyimpan pendaftaran biometrik.");
+        }
+      } catch (err) {
+        _tampilkanErrorAuth("Pendaftaran biometrik dibatalkan atau gagal: " + err.message);
+      }
+    }
+
+    async function loginDenganBiometrik() {
+      if (!window.PublicKeyCredential) {
+        _tampilkanErrorAuth("Biometrik Passkey tidak tersedia di browser ini.");
+        return;
+      }
+      try {
+        const challenge = crypto.getRandomValues(new Uint8Array(32));
+        const savedId = localStorage.getItem(LOCAL_CRED_KEY);
+
+        const publicKeyReq = {
+          challenge: challenge,
+          userVerification: "required",
+          timeout: 60000
+        };
+        if (savedId) {
+          publicKeyReq.allowCredentials = [{
+            type: "public-key",
+            id: _base64UrlToBuffer(savedId)
+          }];
+        }
+
+        const assertion = await navigator.credentials.get({ publicKey: publicKeyReq });
+        const credentialId = _bufferToBase64Url(assertion.rawId);
+        localStorage.setItem(LOCAL_CRED_KEY, credentialId);
+
+        const ver = await apiPost({
+          action: "verifyPasskey",
+          credentialId: credentialId
+        });
+
+        if (ver && ver.success && ver.sessionToken) {
+          _selesaikanLoginSukses(ver.akun, ver.sessionToken);
+        } else {
+          _tampilkanErrorAuth(ver.message || "Biometrik belum terdaftar. Masukkan PIN/Sandi lalu klik Daftarkan Biometrik.");
+        }
+      } catch (err) {
+        _tampilkanErrorAuth("Verifikasi biometrik dibatalkan atau gagal.");
+      }
+    }
+
+    async function loginDenganPinDanDaftarBiometrik() {
+      const akun = document.getElementById("pg-input-akun").value;
+      const pin = document.getElementById("pg-input-pin").value.trim();
+      if (!pin) {
+        _tampilkanErrorAuth("Masukkan PIN atau Password.");
+        return;
+      }
+      try {
+        const res = await apiPost({ action: "verifyPin", akun: akun, pin: pin });
+        if (res && res.valid && res.sessionToken) {
+          _selesaikanLoginSukses(res.akun || akun, res.sessionToken);
+        } else {
+          _tampilkanErrorAuth(res.message || "Akun atau PIN/Password salah.");
+        }
+      } catch (err) {
+        _tampilkanErrorAuth("Gagal menghubungi server: " + err.message);
+      }
+    }
+
+    function bukaModalOtorisasi(afterCallback) {
+      pendingActionAfterAuth = typeof afterCallback === "function" ? afterCallback : null;
+      document.getElementById("pg-pin-error").classList.add("d-none");
+      new bootstrap.Modal(document.getElementById("modalPgPin")).show();
+    }
+
+    function jalankanAksiTerproteksi(aksi, arg1, arg2) {
+      const eksekusi = () => {
+        if (aksi === "bukaKelola") {
+          _sinkronkanUIAuth();
+        } else if (aksi === "tambahPengurus") {
+          bukaFormPengurus();
+        } else if (aksi === "editPengurus") {
+          bukaFormPengurus(arg1);
+        } else if (aksi === "hapusPengurus") {
+          konfirmasiHapus(arg1, arg2);
+        } else if (aksi === "naikKelas") {
+          prosesNaikKelas();
+        } else if (aksi === "gantiFoto") {
+          bukaModalGantiFoto(arg1);
+        }
+      };
+
+      if (sessionTokenAktif) {
+        eksekusi();
+      } else {
+        bukaModalOtorisasi(eksekusi);
+      }
+    }
+
+    function kunciModeKelola() {
+      sessionTokenAktif = "";
+      actorAktif = "";
+      pendingActionAfterAuth = null;
+      _sinkronkanUIAuth();
+    }
+
+    function _sinkronkanUIAuth() {
+      const isAuth = Boolean(sessionTokenAktif);
+      const pgLock = document.getElementById("pg-btn-lock");
+      const pgBar = document.getElementById("pg-admin-bar");
+      const stLock = document.getElementById("st-btn-lock");
+      const stBar = document.getElementById("st-admin-bar");
+
+      if (pgLock && pgBar) {
+        pgLock.classList.toggle("d-none", isAuth);
+        pgBar.classList.toggle("d-none", !isAuth);
+        pgBar.classList.toggle("d-flex", isAuth);
+      }
+      if (stLock && stBar) {
+        stLock.classList.toggle("d-none", isAuth);
+        stBar.classList.toggle("d-none", !isAuth);
+        stBar.classList.toggle("d-flex", isAuth);
+      }
+
+      const labelHtml = `<i class="bi bi-fingerprint me-1"></i> ${actorAktif || "Terverifikasi"}`;
+      const elPgLabel = document.getElementById("pg-otorisasi-label");
+      const elStLabel = document.getElementById("st-otorisasi-label");
+      if (elPgLabel) elPgLabel.innerHTML = labelHtml;
+      if (elStLabel) elStLabel.innerHTML = labelHtml;
+
+      renderTabelPengurus();
+      renderStrukturOSIS();
+    }
+
+    function cetakSatuHalamanLandscape() {
+      const tabBtn = document.getElementById("tab-struktur");
+      if (tabBtn && !tabBtn.classList.contains("active")) {
+        new bootstrap.Tab(tabBtn).show();
+      }
+      setTimeout(() => window.print(), 120);
+    }
+
+    function updateWaktu() {
+      const now = new Date();
+      const jam = String(now.getHours()).padStart(2, "0");
+      const menit = String(now.getMinutes()).padStart(2, "0");
+      const detik = String(now.getSeconds()).padStart(2, "0");
+      const elJam = document.getElementById("jam-digital");
+      if (elJam) elJam.innerText = `${jam}:${menit}:${detik}`;
+
+      let sapaan = "Selamat Malam";
+      if (now.getHours() >= 4 && now.getHours() < 11) sapaan = "Selamat Pagi";
+      else if (now.getHours() >= 11 && now.getHours() < 15) sapaan = "Selamat Siang";
+      else if (now.getHours() >= 15 && now.getHours() < 18) sapaan = "Selamat Sore";
+      document.getElementById("sapaan-waktu").innerText = `${sapaan}, Pengurus OSIS!`;
+    }
+
+    function infoSegeraHadir(namaModul) {
+      document.getElementById("judulModul").innerText = namaModul;
+      new bootstrap.Modal(document.getElementById("modalSegeraHadir")).show();
+    }
+
+    function bukaTabStrukturLengkap() {
+      const tabBtn = document.getElementById("tab-struktur");
+      if (tabBtn) {
+        new bootstrap.Tab(tabBtn).show();
+        document.getElementById("portalTab").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    async function muatDashboard() {
+      try {
+        const data = await apiGet("dashboard");
+        if (!data) return;
+        document.getElementById("dash-anggaran").innerText = data.totalAnggaran || "-";
+        document.getElementById("dash-kegiatan").innerText = (data.jumlahKegiatan || 0) + " Kegiatan";
+        document.getElementById("dash-kelas").innerText = data.kelasTerbaik || "-";
+        document.getElementById("dash-skor").innerText = "Skor: " + (data.skorTerbaik || 0) + " Poin";
+        document.getElementById("dash-pelanggaran").innerText = (data.totalPelanggaran || 0) + " Kasus";
+        document.getElementById("dash-periode").innerText = data.periode || "Bulan Ini";
+      } catch (e) {}
+    }
+
+    async function muatDataPengurus() {
+      document.getElementById("pg-tbody").innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Memuat data pengurus...</td></tr>';
+      try {
+        const data = await apiGet("pengurus");
+        daftarPengurus = Array.isArray(data) ? data : [];
+        const jmlAktif = daftarPengurus.filter(p => String(p.status || "").toLowerCase() === "aktif").length;
+        document.getElementById("pg-count-aktif").innerText = jmlAktif + " Aktif";
+        const elDashAktif = document.getElementById("dash-pengurus-aktif");
+        if (elDashAktif) elDashAktif.innerText = jmlAktif + " Orang";
+
+        const kelasUnik = [...new Set(daftarPengurus.map(p => p.kelas).filter(Boolean))].sort();
+        const selectKls = document.getElementById("pg-filter-kelas");
+        const valLama = selectKls.value;
+        selectKls.innerHTML = '<option value="">Semua Kelas</option>' +
+          kelasUnik.map(k => `<option value="${k}">${k}</option>`).join("");
+        selectKls.value = valLama;
+
+        renderTabelPengurus();
+      } catch (err) {
+        document.getElementById("pg-tbody").innerHTML = `<tr><td colspan="6" class="text-center text-danger py-3">Gagal memuat data: ${err.message}</td></tr>`;
+      }
+    }
+
+    function renderTabelPengurus() {
+      const q = document.getElementById("pg-search").value.trim().toLowerCase();
+      const fKelas = document.getElementById("pg-filter-kelas").value;
+      const fStatus = document.getElementById("pg-filter-status").value.toLowerCase();
+      const isAdmin = Boolean(sessionTokenAktif);
+
+      document.querySelectorAll(".pg-col-aksi").forEach(el => el.classList.toggle("d-none", !isAdmin));
+
+      const filtered = daftarPengurus.filter(p => {
+        const cocokCari = !q || String(p.nama || "").toLowerCase().includes(q) || String(p.nis || "").toLowerCase().includes(q) || String(p.kelas || "").toLowerCase().includes(q);
+        const cocokKelas = !fKelas || p.kelas === fKelas;
+        const cocokStatus = !fStatus || String(p.status || "").toLowerCase() === fStatus;
+        return cocokCari && cocokKelas && cocokStatus;
+      });
+
+      const tbody = document.getElementById("pg-tbody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Tidak ada data pengurus yang cocok.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((p, idx) => {
+        const stLower = String(p.status || "").toLowerCase();
+        const badgeCls = stLower === "aktif" ? "bg-success" : (stLower === "alumni" ? "bg-secondary" : "bg-danger");
+        return `
+          <tr>
+            <td class="text-muted">${idx + 1}</td>
+            <td class="fw-semibold text-dark">${p.nama}</td>
+            <td>${p.nis || "-"}</td>
+            <td><span class="badge bg-primary-subtle text-primary">${p.kelas || "-"}</span></td>
+            <td><span class="badge ${badgeCls} rounded-pill">${p.status}</span></td>
+            <td class="text-center pg-col-aksi ${isAdmin ? "" : "d-none"}">
+              <button class="btn btn-sm btn-outline-primary py-0 px-2 me-1" onclick="jalankanAksiTerproteksi('editPengurus', ${p.rowIndex})" title="Edit"><i class="bi bi-pencil-square"></i></button>
+              <button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="jalankanAksiTerproteksi('hapusPengurus', ${p.rowIndex}, '${String(p.nama || "").replace(/'/g, "\\'")}')" title="Hapus"><i class="bi bi-trash"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function bukaFormPengurus(rowIndex) {
+      if (rowIndex) {
+        const p = daftarPengurus.find(item => item.rowIndex === rowIndex);
+        if (!p) return;
+        document.getElementById("pg-form-title").innerText = "Edit Data Pengurus";
+        document.getElementById("pg-row-index").value = p.rowIndex;
+        document.getElementById("pg-nama").value = p.nama;
+        document.getElementById("pg-nis").value = p.nis;
+        document.getElementById("pg-kelas").value = p.kelas;
+        document.getElementById("pg-status").value = p.status;
+      } else {
+        document.getElementById("pg-form-title").innerText = "Tambah Pengurus OSIS";
+        document.getElementById("pg-row-index").value = "";
+        document.getElementById("pg-nama").value = "";
+        document.getElementById("pg-nis").value = "";
+        document.getElementById("pg-kelas").value = "";
+        document.getElementById("pg-status").value = "Aktif";
+      }
+      new bootstrap.Modal(document.getElementById("modalPgForm")).show();
+    }
+
+    async function simpanDataPengurus() {
+      const btn = document.getElementById("pg-btn-save");
+      const payload = {
+        actorName: actorAktif,
+        rowIndex: document.getElementById("pg-row-index").value,
+        nama: document.getElementById("pg-nama").value,
+        nis: document.getElementById("pg-nis").value,
+        kelas: document.getElementById("pg-kelas").value,
+        status: document.getElementById("pg-status").value
+      };
+      btn.disabled = true;
+      btn.innerText = "Menyimpan...";
+      try {
+        const res = await apiPost({ action: "savePengurus", sessionToken: sessionTokenAktif, payload: payload });
+        btn.disabled = false;
+        btn.innerText = "Simpan Data";
+        if (res && res.success) {
+          bootstrap.Modal.getInstance(document.getElementById("modalPgForm")).hide();
+          muatDataPengurus();
+          muatStrukturOSIS();
+        } else {
+          if (res && res.needAuth) kunciModeKelola();
+          alert((res && res.message) || "Gagal menyimpan data.");
+        }
+      } catch (e) {
+        btn.disabled = false;
+        btn.innerText = "Simpan Data";
+        alert("Kesalahan jaringan: " + e.message);
+      }
+    }
+
+    async function konfirmasiHapus(rowIndex, nama) {
+      if (!confirm('Hapus "' + nama + '" dari database pengurus?')) return;
+      const res = await apiPost({ action: "deletePengurus", sessionToken: sessionTokenAktif, rowIndex: rowIndex });
+      if (res && res.success) {
+        muatDataPengurus();
+      } else {
+        if (res && res.needAuth) kunciModeKelola();
+        alert((res && res.message) || "Gagal menghapus data.");
+      }
+    }
+
+    async function prosesNaikKelas() {
+      if (!confirm("Yakin jalankan Naik Kelas Massal?\n- Kelas X menjadi XI\n- Kelas XI menjadi XII\n- Kelas XII menjadi Alumni")) return;
+      const res = await apiPost({ action: "naikKelas", sessionToken: sessionTokenAktif });
+      alert((res && res.message) || "Selesai.");
+      if (res && res.success) {
+        muatDataPengurus();
+        muatStrukturOSIS();
+      } else if (res && res.needAuth) {
+        kunciModeKelola();
+      }
+    }
+
+    const JUDUL_BIDANG = {
+      "Bidang 1": "Bidang 1 • Keimanan & Ketakwaan terhadap Tuhan YME",
+      "Bidang 2": "Bidang 2 • Pembinaan Budi Pekerti & Akhlak Mulia",
+      "Bidang 3": "Bidang 3 • Kepribadian Unggul, Wawasan Kebangsaan & Bela Negara",
+      "Bidang 4": "Bidang 4 • Prestasi Akademik, Seni & Olahraga",
+      "Bidang 5": "Bidang 5 • Demokrasi, HAM, Politik, Lingkungan & Toleransi",
+      "Bidang 6": "Bidang 6 • Kreativitas, Keterampilan & Kewirausahaan",
+      "Bidang 7": "Bidang 7 • Kualitas Jasmani, Kesehatan & Gizi",
+      "Bidang 8": "Bidang 8 • Pembinaan Sastra & Budaya",
+      "Bidang 9": "Bidang 9 • Teknologi Informasi & Komunikasi (TIK)"
+    };
+
+    function _inisialNama(nama) {
+      const parts = String(nama || "OS").trim().split(/\s+/);
+      return parts.slice(0, 2).map(p => p[0] || "").join("").toUpperCase() || "OS";
+    }
+
+    function _renderPopoutAvatar(item, mode) {
+      const src = String(item.foto || "").trim();
+      const kelasTag = item.kelas ? `<span class="popout-badge">${item.kelas}</span>` : "";
+      if (mode === "mini") {
+        if (src) {
+          return `<div class="popout-frame" style="margin-top:-20px;margin-bottom:-2px;"><img src="${src}" alt="${item.nama}" class="popout-avatar-sm" onerror="this.outerHTML='<div class=\\'popout-avatar-sm\\'>${_inisialNama(item.nama)}</div>'">${kelasTag}</div>`;
+        }
+        return `<div class="popout-frame" style="margin-top:-20px;margin-bottom:-2px;"><div class="popout-avatar-sm">${_inisialNama(item.nama)}</div>${kelasTag}</div>`;
+      }
+      const cls = mode === "sm" ? "popout-avatar-sm" : "popout-avatar";
+      if (src) {
+        return `<div class="popout-frame"><img src="${src}" alt="${item.nama}" class="${cls}" onerror="this.outerHTML='<div class=\\'${cls}\\'>${_inisialNama(item.nama)}</div>'">${kelasTag}</div>`;
+      }
+      return `<div class="popout-frame"><div class="${cls}">${_inisialNama(item.nama)}</div>${kelasTag}</div>`;
+    }
+
+    function _setPratontonModal(url) {
+      const img = document.getElementById("st-preview-foto");
+      const btn = document.getElementById("st-btn-hapus-foto");
+      const clean = String(url || "").trim();
+      if (clean) {
+        img.src = clean;
+        img.classList.remove("d-none");
+        btn.classList.remove("d-none");
+      } else {
+        img.src = "";
+        img.classList.add("d-none");
+        btn.classList.add("d-none");
+      }
+    }
+
+    function kosongkanFotoModal() {
+      document.getElementById("st-foto").value = "";
+      document.getElementById("st-file-foto").value = "";
+      document.getElementById("st-upload-status").innerText = "";
+      _setPratontonModal("");
+    }
+
+    function prosesFotoKeBase64(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById("st-upload-status");
+      statusEl.innerText = "Memproses foto...";
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const maxDim = 280;
+          let w = img.width, h = img.height;
+          if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else if (h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
+          document.getElementById("st-foto").value = dataUrl;
+          _setPratontonModal(dataUrl);
+          statusEl.innerHTML = '<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill"></i> Foto siap disimpan!</span>';
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function muatStrukturOSIS() {
+      try {
+        const res = await apiGet("struktur");
+        dataStruktur = (Array.isArray(res) ? res : []).filter(d => d.kategori !== "Pembina");
+        renderHomeStrukturInti();
+        renderStrukturOSIS();
+      } catch (e) {}
+    }
+
+    function renderHomeStrukturInti() {
+      const box = document.getElementById("home-struktur-inti");
+      if (!box) return;
+      const inti = dataStruktur.filter(d => String(d.kategori || "").startsWith("Inti-")).slice(0, 9);
+      if (inti.length === 0) {
+        box.innerHTML = '<div class="text-center text-muted py-3 small">Belum ada data struktur inti.</div>';
+        return;
+      }
+      box.innerHTML = `
+        <div class="row g-3 pt-2">
+          ${inti.map(item => `
+            <div class="col-lg-4 col-md-6">
+              <div class="inti-mini-card">
+                ${_renderPopoutAvatar(item, "mini")}
+                <div class="min-w-0">
+                  <div class="org-role text-truncate">${item.jabatan}</div>
+                  <div class="fw-bold text-dark small text-truncate">${item.nama}</div>
+                </div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function _tombolGantiFoto(item, isAdmin) {
+      if (!isAdmin) return "";
+      return `<button type="button" class="btn btn-sm btn-primary org-edit-btn no-print" onclick="jalankanAksiTerproteksi('gantiFoto', ${item.rowIndex})" title="Ganti Foto"><i class="bi bi-camera-fill"></i></button>`;
+    }
+
+    function _kartuPopoutLandscape(item, isAdmin, isUtama) {
+      return `
+        <div class="popout-card ${isUtama ? "utama" : ""}">
+          ${_tombolGantiFoto(item, isAdmin)}
+          ${_renderPopoutAvatar(item, isUtama ? "lg" : "md")}
+          <div class="min-w-0">
+            <div class="org-role text-truncate">${item.jabatan}</div>
+            <div class="org-name text-truncate">${item.nama}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStrukturOSIS() {
+      const container = document.getElementById("struktur-container");
+      if (BG_SEKOLAH_URL) {
+        container.style.setProperty("--bagan-bg-image", `url("${BG_SEKOLAH_URL}")`);
+      }
+
+      const isAdmin = Boolean(sessionTokenAktif);
+      const ketua = dataStruktur.filter(d => d.kategori === "Inti-Ketua");
+      const sekret = dataStruktur.filter(d => d.kategori === "Inti-Sekret");
+      const bendah = dataStruktur.filter(d => d.kategori === "Inti-Bendah");
+
+      const kUtama = ketua[0];
+      const k1 = ketua[1];
+      const k2 = ketua[2];
+      const kLain = ketua.slice(3);
+
+      let html = `
+        <div class="bagan-banner-header">
+          <div class="bagan-banner-pill"><i class="bi bi-building"></i> SMA NEGERI 8 SAMARINDA &bull; PERIODE 2026/2027</div>
+          <h5 class="fw-bold mb-0">Bagan Struktur Kepengurusan OSIS</h5>
+        </div>
+
+        <div class="text-center">
+          <span class="tier-label"><i class="bi bi-award-fill text-warning"></i> Jenjang 1 &bull; Pimpinan Kepengurusan</span>
+        </div>
+
+        <div class="row g-3 align-items-center justify-content-center">
+          <div class="col-lg-4 col-md-6 order-2 order-lg-1">
+            ${k1 ? _kartuPopoutLandscape(k1, isAdmin, false) : ""}
+          </div>
+          <div class="col-lg-4 col-md-12 order-1 order-lg-2">
+            ${kUtama ? _kartuPopoutLandscape(kUtama, isAdmin, true) : ""}
+          </div>
+          <div class="col-lg-4 col-md-6 order-3 order-lg-3">
+            ${k2 ? _kartuPopoutLandscape(k2, isAdmin, false) : ""}
+          </div>
+        </div>
+      `;
+
+      if (kLain.length > 0) {
+        html += `<div class="row g-3 justify-content-center mt-1">
+          ${kLain.map(k => `<div class="col-lg-4 col-md-6">${_kartuPopoutLandscape(k, isAdmin, false)}</div>`).join("")}
+        </div>`;
+      }
+
+      html += `
+        <div class="connector-v"></div>
+        <div class="connector-h"></div>
+        <div class="text-center">
+          <span class="tier-label"><i class="bi bi-briefcase-fill text-info"></i> Jenjang 2 &bull; Kesekretariatan &amp; Kebendaharaan</span>
+        </div>
+
+        <div class="row g-4 mb-2">
+          <div class="col-lg-6">
+            <div class="bidang-landscape-card">
+              <div class="bidang-landscape-header"><i class="bi bi-journal-text me-1"></i> Jajaran Sekretaris</div>
+              <div class="row g-2">
+                ${sekret.map(s => `
+                  <div class="col-sm-6">
+                    <div class="bidang-member-row">
+                      ${_tombolGantiFoto(s, isAdmin)}
+                      ${_renderPopoutAvatar(s, "sm")}
+                      <div class="min-w-0">
+                        <div class="org-role text-truncate">${s.jabatan}</div>
+                        <div class="org-name small text-truncate">${s.nama}</div>
+                      </div>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="bidang-landscape-card">
+              <div class="bidang-landscape-header"><i class="bi bi-wallet2 me-1"></i> Jajaran Bendahara</div>
+              <div class="row g-2">
+                ${bendah.map(b => `
+                  <div class="col-sm-6">
+                    <div class="bidang-member-row">
+                      ${_tombolGantiFoto(b, isAdmin)}
+                      ${_renderPopoutAvatar(b, "sm")}
+                      <div class="min-w-0">
+                        <div class="org-role text-truncate">${b.jabatan}</div>
+                        <div class="org-name small text-truncate">${b.nama}</div>
+                      </div>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      html += `
+        <div class="connector-v"></div>
+        <div class="connector-h"></div>
+        <div class="text-center">
+          <span class="tier-label"><i class="bi bi-grid-3x3-gap-fill text-success"></i> Jenjang 3 &bull; Seksi Bidang 1–9</span>
+        </div>
+        <div class="row g-4">
+      `;
+
+      Object.keys(JUDUL_BIDANG).forEach(kodeBid => {
+        const anggotaBid = dataStruktur.filter(d => d.kategori === kodeBid);
+        if (anggotaBid.length === 0) return;
+        html += `
+          <div class="col-xl-4 col-md-6">
+            <div class="bidang-landscape-card">
+              <div class="bidang-landscape-header text-truncate" title="${JUDUL_BIDANG[kodeBid]}">${JUDUL_BIDANG[kodeBid]}</div>
+              ${anggotaBid.map(a => `
+                <div class="bidang-member-row">
+                  ${_tombolGantiFoto(a, isAdmin)}
+                  ${_renderPopoutAvatar(a, "sm")}
+                  <div class="min-w-0">
+                    <div class="org-role text-truncate">${a.jabatan}</div>
+                    <div class="org-name small text-truncate">${a.nama}</div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      });
+
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    function bukaModalGantiFoto(rowIndex) {
+      const item = dataStruktur.find(d => d.rowIndex === rowIndex);
+      if (!item) return;
+
+      document.getElementById("st-row-index").value = item.rowIndex;
+      document.getElementById("st-kategori").value = item.kategori;
+      document.getElementById("st-jabatan").value = item.jabatan;
+      document.getElementById("st-nama").value = item.nama;
+      document.getElementById("st-kelas").value = item.kelas;
+      document.getElementById("st-foto").value = item.foto || "";
+      document.getElementById("st-info-jabatan").innerText = item.jabatan;
+      document.getElementById("st-info-nama").innerText = item.nama;
+      document.getElementById("st-file-foto").value = "";
+      document.getElementById("st-upload-status").innerText = "";
+      _setPratontonModal(item.foto || "");
+
+      new bootstrap.Modal(document.getElementById("modalStrukturForm")).show();
+    }
+
+    async function simpanDataStruktur() {
+      const btn = document.getElementById("st-btn-save");
+      const payload = {
+        actorName: actorAktif,
+        rowIndex: document.getElementById("st-row-index").value,
+        kategori: document.getElementById("st-kategori").value,
+        jabatan: document.getElementById("st-jabatan").value,
+        nama: document.getElementById("st-nama").value,
+        kelas: document.getElementById("st-kelas").value,
+        foto: document.getElementById("st-foto").value
+      };
+      btn.disabled = true;
+      btn.innerText = "Menyimpan...";
+      try {
+        const res = await apiPost({ action: "saveStruktur", sessionToken: sessionTokenAktif, payload: payload });
+        btn.disabled = false;
+        btn.innerText = "Simpan Foto";
+        if (res && res.success) {
+          bootstrap.Modal.getInstance(document.getElementById("modalStrukturForm")).hide();
+          muatStrukturOSIS();
+        } else {
+          if (res && res.needAuth) kunciModeKelola();
+          alert((res && res.message) || "Gagal menyimpan foto.");
+        }
+      } catch (e) {
+        btn.disabled = false;
+        btn.innerText = "Simpan Foto";
+        alert("Kesalahan jaringan: " + e.message);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      const opsiTanggal = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
+      document.getElementById("tanggal-hari-ini").innerText = new Date().toLocaleDateString("id-ID", opsiTanggal);
+
+      updateWaktu();
+      setInterval(updateWaktu, 1000);
+
+      muatDashboard();
+      muatDataPengurus();
+      muatStrukturOSIS();
+    });
+  </script>
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
