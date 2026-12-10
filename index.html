@@ -1122,7 +1122,7 @@
             <input type="hidden" id="st-foto">
             <div class="d-flex align-items-center gap-2 mt-2">
               <img id="st-preview-foto" src="" alt="Pratonton" class="d-none" style="width: 58px; height: 64px; object-fit: cover; object-position: top center; border-radius: 16px 16px 50% 50%; border: 2px solid #2563eb;">
-              <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 d-none" id="st-btn-hapus-foto" onclick="kosongkanFotoModal()">Hapus Foto</button>
+              <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 d-none" id="st-btn-hapus-foto" onclick="kosongkanFotoModal()">Hapus Foto</button>
             </div>
           </div>
           <button type="button" class="btn btn-primary btn-sm w-100 rounded-pill fw-semibold" id="st-btn-save" onclick="simpanDataStruktur()">Simpan Perubahan</button>
@@ -1698,6 +1698,7 @@
         img.classList.remove("d-none");
         btn.classList.remove("d-none");
       } else {
+        img.removeAttribute("src");
         img.src = "";
         img.classList.add("d-none");
         btn.classList.add("d-none");
@@ -1707,7 +1708,7 @@
     function kosongkanFotoModal() {
       document.getElementById("st-foto").value = "";
       document.getElementById("st-file-foto").value = "";
-      document.getElementById("st-upload-status").innerText = "";
+      document.getElementById("st-upload-status").innerHTML = '<span class="text-warning fw-semibold"><i class="bi bi-info-circle"></i> Foto dihapus dari draft. Klik "Simpan Perubahan" untuk menyimpan ke server.</span>';
       _setPratontonModal("");
     }
 
@@ -2024,7 +2025,8 @@
             jabatan: item.jabatan || "",
             nama: item.nama || "",
             kelas: item.kelas || "",
-            foto: dataUrl
+            foto: dataUrl,
+            hapusFoto: false
           };
           const res = await apiPost({ action: "saveStruktur", sessionToken: sessionTokenAktif, payload: payload });
           if (res && res.success) {
@@ -2128,6 +2130,9 @@
         ? Number(itemLama.urutan || rawRow)
         : (dataStruktur.reduce((m, d) => Math.max(m, Number(d.urutan || 0)), 0) + 1);
 
+      const fotoFinal = String(document.getElementById("st-foto").value || "");
+      const fotoDihapus = Boolean(itemLama && String(itemLama.foto || "").trim() && !fotoFinal.trim());
+
       const payload = {
         actorName: actorAktif,
         rowIndex: rawRow || undefined,
@@ -2136,7 +2141,10 @@
         jabatan: document.getElementById("st-jabatan").value.trim(),
         nama: document.getElementById("st-nama").value.trim(),
         kelas: document.getElementById("st-kelas").value.trim(),
-        foto: document.getElementById("st-foto").value
+        foto: fotoFinal,
+        fotoUrl: fotoFinal,
+        photo: fotoFinal,
+        hapusFoto: fotoDihapus
       };
       btn.disabled = true;
       btn.innerText = "Menyimpan...";
@@ -2146,7 +2154,14 @@
         btn.innerText = "Simpan Perubahan";
         if (res && res.success) {
           bootstrap.Modal.getInstance(document.getElementById("modalStrukturForm")).hide();
-          muatStrukturOSIS();
+          await muatStrukturOSIS();
+          if (rawRow) {
+            const sel = document.getElementById("st-pilih-anggota");
+            if (sel) {
+              sel.value = String(rawRow);
+              pilihAnggotaDariDropdown();
+            }
+          }
         } else {
           if (res && res.needAuth) kunciModeKelola();
           alert((res && res.message) || "Gagal menyimpan data struktur.");
