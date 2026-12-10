@@ -1652,15 +1652,28 @@
       `;
     }
 
-    function _tombolGantiFoto(item, isAdmin) {
+    function _tombolAksiStruktur(item, isAdmin) {
       if (!isAdmin) return "";
-      return `<button type="button" class="btn btn-sm btn-primary org-edit-btn no-print" onclick="jalankanAksiTerproteksi('gantiFoto', ${item.rowIndex})" title="Ganti Foto"><i class="bi bi-camera-fill"></i></button>`;
+      const safeNama = String(item.nama || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      return `
+        <div class="d-flex gap-1 org-edit-btn no-print">
+          <button type="button" class="btn btn-sm btn-primary py-0 px-1.5" onclick="jalankanAksiTerproteksi('gantiFoto', ${item.rowIndex})" title="Ganti Foto">
+            <i class="bi bi-camera-fill"></i>
+          </button>
+          <button type="button" class="btn btn-sm btn-warning py-0 px-1.5 text-dark" onclick="bukaModalEditStruktur(${item.rowIndex})" title="Edit Anggota">
+            <i class="bi bi-pencil-fill"></i>
+          </button>
+          <button type="button" class="btn btn-sm btn-danger py-0 px-1.5" onclick="konfirmasiHapusStruktur(${item.rowIndex}, '${safeNama}')" title="Hapus Anggota">
+            <i class="bi bi-trash-fill"></i>
+          </button>
+        </div>
+      `;
     }
 
     function _kartuPopoutLandscape(item, isAdmin, isUtama) {
       return `
         <div class="popout-card ${isUtama ? "utama" : ""}">
-          ${_tombolGantiFoto(item, isAdmin)}
+          ${_tombolAksiStruktur(item, isAdmin)}
           ${_renderPopoutAvatar(item, isUtama ? "lg" : "md")}
           <div class="min-w-0">
             <div class="org-role text-truncate">${item.jabatan}</div>
@@ -1686,10 +1699,19 @@
       const k2 = ketua[2];
       const kLain = ketua.slice(3);
 
+      const tombolTambahStrukturHtml = isAdmin ? `
+        <div class="mt-2 no-print">
+          <button type="button" class="btn btn-sm btn-light fw-semibold" onclick="bukaModalTambahStruktur()">
+            <i class="bi bi-person-plus-fill me-1"></i> Tambah Anggota Struktur
+          </button>
+        </div>
+      ` : "";
+
       let html = `
         <div class="bagan-banner-header">
           <div class="bagan-banner-pill"><i class="bi bi-building"></i> SMA NEGERI 8 SAMARINDA &bull; PERIODE 2026/2027</div>
           <h5 class="fw-bold mb-0">Bagan Struktur Kepengurusan OSIS</h5>
+          ${tombolTambahStrukturHtml}
         </div>
 
         <div class="text-center">
@@ -1730,7 +1752,7 @@
                 ${sekret.map(s => `
                   <div class="col-sm-6">
                     <div class="bidang-member-row">
-                      ${_tombolGantiFoto(s, isAdmin)}
+                      ${_tombolAksiStruktur(s, isAdmin)}
                       ${_renderPopoutAvatar(s, "sm")}
                       <div class="min-w-0">
                         <div class="org-role text-truncate">${s.jabatan}</div>
@@ -1750,7 +1772,7 @@
                 ${bendah.map(b => `
                   <div class="col-sm-6">
                     <div class="bidang-member-row">
-                      ${_tombolGantiFoto(b, isAdmin)}
+                      ${_tombolAksiStruktur(b, isAdmin)}
                       ${_renderPopoutAvatar(b, "sm")}
                       <div class="min-w-0">
                         <div class="org-role text-truncate">${b.jabatan}</div>
@@ -1783,7 +1805,7 @@
               <div class="bidang-landscape-header text-truncate" title="${JUDUL_BIDANG[kodeBid]}">${JUDUL_BIDANG[kodeBid]}</div>
               ${anggotaBid.map(a => `
                 <div class="bidang-member-row">
-                  ${_tombolGantiFoto(a, isAdmin)}
+                  ${_tombolAksiStruktur(a, isAdmin)}
                   ${_renderPopoutAvatar(a, "sm")}
                   <div class="min-w-0">
                     <div class="org-role text-truncate">${a.jabatan}</div>
@@ -1819,15 +1841,63 @@
       new bootstrap.Modal(document.getElementById("modalStrukturForm")).show();
     }
 
+    function bukaModalTambahStruktur() {
+      const maxUrutan = dataStruktur.reduce((m, d) => Math.max(m, Number(d.urutan || 0)), 0);
+      document.getElementById("st-row-index").value = "";
+      document.getElementById("st-kategori").value = "Bidang 1";
+      document.getElementById("st-jabatan").value = "";
+      document.getElementById("st-nama").value = "";
+      document.getElementById("st-kelas").value = "";
+      document.getElementById("st-foto").value = "";
+      document.getElementById("st-info-jabatan").innerText = "Anggota Struktur Baru";
+      document.getElementById("st-info-nama").innerText = "Urutan #" + (maxUrutan + 1);
+      document.getElementById("st-file-foto").value = "";
+      document.getElementById("st-upload-status").innerText = "";
+      _setPratontonModal("");
+
+      new bootstrap.Modal(document.getElementById("modalStrukturForm")).show();
+    }
+
+    function bukaModalEditStruktur(rowIndex) {
+      bukaModalGantiFoto(rowIndex);
+    }
+
+    async function konfirmasiHapusStruktur(rowIndex, nama) {
+      if (!confirm('Hapus "' + (nama || "anggota ini") + '" dari struktur OSIS?')) return;
+      try {
+        const res = await apiPost({
+          action: "deleteStruktur",
+          sessionToken: sessionTokenAktif,
+          rowIndex: rowIndex,
+          actorName: actorAktif
+        });
+        if (res && res.success) {
+          muatStrukturOSIS();
+        } else {
+          if (res && res.needAuth) kunciModeKelola();
+          alert((res && res.message) || "Gagal menghapus anggota struktur.");
+        }
+      } catch (e) {
+        alert("Kesalahan jaringan: " + e.message);
+      }
+    }
+
     async function simpanDataStruktur() {
       const btn = document.getElementById("st-btn-save");
+      const rawRow = Number(document.getElementById("st-row-index").value || 0);
+      const itemLama = rawRow ? dataStruktur.find(d => Number(d.rowIndex) === rawRow) : null;
+      const urutanFinal = itemLama
+        ? Number(itemLama.urutan || rawRow)
+        : (dataStruktur.reduce((m, d) => Math.max(m, Number(d.urutan || 0)), 0) + 1);
+
       const payload = {
         actorName: actorAktif,
-        rowIndex: document.getElementById("st-row-index").value,
-        kategori: document.getElementById("st-kategori").value,
-        jabatan: document.getElementById("st-jabatan").value,
-        nama: document.getElementById("st-nama").value,
-        kelas: document.getElementById("st-kelas").value,
+        rowIndex: rawRow || undefined,
+        urutan: urutanFinal,
+        kategori: document.getElementById("st-kategori").value.trim(),
+        jabatan: document.getElementById("st-jabatan").value.trim(),
+        nama: document.getElementById("st-nama").value.trim(),
+        kelas: document.getElementById("st-kelas").value.trim(),
         foto: document.getElementById("st-foto").value
       };
       btn.disabled = true;
@@ -1841,7 +1911,7 @@
           muatStrukturOSIS();
         } else {
           if (res && res.needAuth) kunciModeKelola();
-          alert((res && res.message) || "Gagal menyimpan foto.");
+          alert((res && res.message) || "Gagal menyimpan data struktur.");
         }
       } catch (e) {
         btn.disabled = false;
@@ -1849,7 +1919,6 @@
         alert("Kesalahan jaringan: " + e.message);
       }
     }
-
     document.addEventListener("DOMContentLoaded", function() {
       const opsiTanggal = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
       document.getElementById("tanggal-hari-ini").innerText = new Date().toLocaleDateString("id-ID", opsiTanggal);
