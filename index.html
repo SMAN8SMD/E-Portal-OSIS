@@ -1636,10 +1636,7 @@
     }
 
     async function prosesNaikKelas() {
-      if (!confirm("Yakin jalankan Naik Kelas Massal?
-- Kelas X menjadi XI
-- Kelas XI menjadi XII
-- Kelas XII menjadi Alumni")) return;
+      if (!confirm("Yakin jalankan Naik Kelas Massal?\n- Kelas X menjadi XI\n- Kelas XI menjadi XII\n- Kelas XII menjadi Alumni")) return;
       const res = await apiPost({ action: "naikKelas", sessionToken: sessionTokenAktif });
       alert((res && res.message) || "Selesai.");
       if (res && res.success) {
