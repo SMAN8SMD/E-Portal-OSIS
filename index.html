@@ -486,6 +486,16 @@
     }
     .bidang-member-row:first-of-type { margin-top: 4px; }
 
+    /* Panel Kelola Struktur langsung di dalam web (tanpa prompt browser) */
+    .struktur-kelola-drawer {
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(15, 37, 68, 0.16);
+    }
+
     @media print {
       .top-ticker, .navbar-pro, .hero-banner, .kpi-wrapper, .home-struktur-preview, .portal-tabs, .no-print, .portal-footer {
         display: none !important;
@@ -880,7 +890,7 @@
               <button type="button" class="btn btn-light border btn-sm rounded-3 px-3" onclick="muatStrukturOSIS()" title="Muat ulang bagan">
                 <i class="bi bi-arrow-clockwise"></i> Segarkan
               </button>
-              <button type="button" class="btn btn-dark btn-sm rounded-3 px-3 fw-semibold d-none" id="st-btn-kelola-struktur" style="background: var(--navy-900);" onclick="bukaPanelKelolaStruktur()">
+              <button type="button" class="btn btn-dark btn-sm rounded-3 px-3 fw-semibold d-none" id="st-btn-kelola-struktur" style="background: var(--navy-900);" onclick="togglePanelKelolaStruktur()">
                 <i class="bi bi-diagram-3-fill me-1"></i> Kelola Struktur
               </button>
               <button type="button" class="btn btn-outline-primary btn-sm rounded-3 px-3 fw-semibold" id="st-btn-lock" onclick="jalankanAksiTerproteksi('bukaKelola')">
@@ -891,6 +901,58 @@
                 <button type="button" class="btn btn-outline-danger btn-sm rounded-3 px-3" onclick="kunciModeKelola()">
                   <i class="bi bi-lock"></i> Keluar
                 </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel Kelola Struktur & Upload Foto Langsung di Halaman (Tanpa Prompt Browser) -->
+          <div id="st-kelola-panel" class="struktur-kelola-drawer d-none no-print">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <div>
+                <div class="section-kicker">Panel Pengelola (Adieb &amp; Maria)</div>
+                <h6 class="fw-bold mb-0" style="color: var(--navy-900);">Edit Jabatan, Nama, &amp; Upload Foto Struktur</h6>
+              </div>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-primary btn-sm rounded-3 px-3 fw-semibold" onclick="bukaModalTambahStruktur()">
+                  <i class="bi bi-person-plus-fill me-1"></i> Tambah Anggota
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-sm rounded-3 px-2" onclick="tutupPanelKelolaStruktur()" title="Tutup panel">
+                  <i class="bi bi-x-lg"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-md-7">
+                <label for="st-pilih-anggota" class="form-label small fw-semibold mb-1">Pilih Pengurus / Jabatan</label>
+                <select id="st-pilih-anggota" class="form-select form-select-sm" onchange="pilihAnggotaDariDropdown()">
+                  <option value="">-- Pilih jabatan atau nama pengurus --</option>
+                </select>
+              </div>
+              <div class="col-md-5 d-flex align-items-end gap-2">
+                <button type="button" class="btn btn-outline-primary btn-sm rounded-3 px-3 w-100 fw-semibold" id="st-btn-edit-terpilih" onclick="editAnggotaTerpilih()" disabled>
+                  <i class="bi bi-pencil-square me-1"></i> Edit &amp; Upload Foto
+                </button>
+                <button type="button" class="btn btn-outline-danger btn-sm rounded-3 px-3 fw-semibold" id="st-btn-hapus-terpilih" onclick="hapusAnggotaTerpilih()" disabled title="Hapus anggota terpilih">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Upload Foto Cepat Langsung dari Panel -->
+            <div id="st-quick-upload-box" class="p-3 rounded-3 d-none" style="background: #f8fafc; border: 1px dashed #93c5fd;">
+              <div class="row g-3 align-items-center">
+                <div class="col-auto">
+                  <img id="st-quick-preview" src="" alt="Foto Terpilih" style="width: 58px; height: 64px; object-fit: cover; object-position: top center; border-radius: 16px 16px 50% 50%; border: 2px solid #2563eb; background: #e2e8f0;">
+                </div>
+                <div class="col">
+                  <div class="small fw-bold text-dark" id="st-quick-label">-</div>
+                  <div class="small text-muted mb-2" id="st-quick-sub">-</div>
+                  <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <input type="file" id="st-quick-file" class="form-control form-control-sm" style="max-width: 260px;" accept="image/*" onchange="uploadFotoCepatStruktur(this)">
+                    <span id="st-quick-status" class="small fw-semibold text-primary"></span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -1057,7 +1119,7 @@
           </div>
 
           <div class="mb-3">
-            <label class="form-label small fw-semibold mb-1">Pilih Foto dari HP / Galeri</label>
+            <label class="form-label small fw-semibold mb-1">Upload Foto dari Perangkat / Galeri</label>
             <input type="file" id="st-file-foto" class="form-control form-control-sm mb-2" accept="image/*" onchange="prosesFotoKeBase64(this)">
             <div id="st-upload-status" class="small text-muted mb-1"></div>
             <input type="hidden" id="st-foto">
@@ -1324,7 +1386,7 @@
         } else if (aksi === "naikKelas") {
           prosesNaikKelas();
         } else if (aksi === "kelolaStruktur") {
-          bukaPanelKelolaStruktur();
+          togglePanelKelolaStruktur(true);
         }
       };
 
@@ -1339,6 +1401,7 @@
       sessionTokenAktif = "";
       actorAktif = "";
       pendingActionAfterAuth = null;
+      tutupPanelKelolaStruktur();
       _sinkronkanUIAuth();
     }
 
@@ -1364,6 +1427,12 @@
       }
       if (btnKelolaStruktur) {
         btnKelolaStruktur.classList.toggle("d-none", !bolehStruktur);
+      }
+
+      if (!bolehStruktur) {
+        tutupPanelKelolaStruktur();
+      } else {
+        isiDropdownStruktur();
       }
 
       const labelHtml = `<i class="bi bi-fingerprint me-1"></i> ${actorAktif || "Terverifikasi"}`;
@@ -1481,7 +1550,7 @@
             <td><span class="badge ${badgeCls} rounded-pill">${p.status}</span></td>
             <td class="text-center pg-col-aksi ${isAdmin ? "" : "d-none"}">
               <button class="btn btn-sm btn-outline-primary py-0 px-2 me-1" onclick="jalankanAksiTerproteksi('editPengurus', ${p.rowIndex})" title="Edit"><i class="bi bi-pencil-square"></i></button>
-              <button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="jalankanAksiTerproteksi('hapusPengurus', ${p.rowIndex}, '${String(p.nama || "").replace(/'/g, "\'")}')" title="Hapus"><i class="bi bi-trash"></i></button>
+              <button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="jalankanAksiTerproteksi('hapusPengurus', ${p.rowIndex}, '${String(p.nama || "").replace(/'/g, "'")}')" title="Hapus"><i class="bi bi-trash"></i></button>
             </td>
           </tr>
         `;
@@ -1552,7 +1621,10 @@
     }
 
     async function prosesNaikKelas() {
-      if (!confirm("Yakin jalankan Naik Kelas Massal?\n- Kelas X menjadi XI\n- Kelas XI menjadi XII\n- Kelas XII menjadi Alumni")) return;
+      if (!confirm("Yakin jalankan Naik Kelas Massal?
+- Kelas X menjadi XI
+- Kelas XI menjadi XII
+- Kelas XII menjadi Alumni")) return;
       const res = await apiPost({ action: "naikKelas", sessionToken: sessionTokenAktif });
       alert((res && res.message) || "Selesai.");
       if (res && res.success) {
@@ -1585,13 +1657,13 @@
       const kelasTag = item.kelas ? `<span class="popout-badge">${item.kelas}</span>` : "";
       if (mode === "mini") {
         if (src) {
-          return `<div class="popout-frame" style="margin-top:-20px;margin-bottom:-2px;"><img src="${src}" alt="${item.nama}" class="popout-avatar-sm" onerror="this.outerHTML='<div class=\'popout-avatar-sm\'>${_inisialNama(item.nama)}</div>'">${kelasTag}</div>`;
+          return `<div class="popout-frame" style="margin-top:-20px;margin-bottom:-2px;"><img src="${src}" alt="${item.nama}" class="popout-avatar-sm" onerror="this.outerHTML='<div class='popout-avatar-sm'>${_inisialNama(item.nama)}</div>'">${kelasTag}</div>`;
         }
         return `<div class="popout-frame" style="margin-top:-20px;margin-bottom:-2px;"><div class="popout-avatar-sm">${_inisialNama(item.nama)}</div>${kelasTag}</div>`;
       }
       const cls = mode === "sm" ? "popout-avatar-sm" : "popout-avatar";
       if (src) {
-        return `<div class="popout-frame"><img src="${src}" alt="${item.nama}" class="${cls}" onerror="this.outerHTML='<div class=\'${cls}\'>${_inisialNama(item.nama)}</div>'">${kelasTag}</div>`;
+        return `<div class="popout-frame"><img src="${src}" alt="${item.nama}" class="${cls}" onerror="this.outerHTML='<div class='${cls}'>${_inisialNama(item.nama)}</div>'">${kelasTag}</div>`;
       }
       return `<div class="popout-frame"><div class="${cls}">${_inisialNama(item.nama)}</div>${kelasTag}</div>`;
     }
@@ -1618,12 +1690,7 @@
       _setPratontonModal("");
     }
 
-    function prosesFotoKeBase64(input) {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      const statusEl = document.getElementById("st-upload-status");
-      statusEl.innerText = "Memproses foto...";
-
+    function _kompresFileFoto(file, callback) {
       const reader = new FileReader();
       reader.onload = function(e) {
         const img = new Image();
@@ -1637,13 +1704,23 @@
           canvas.height = h;
           canvas.getContext("2d").drawImage(img, 0, 0, w, h);
           const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
-          document.getElementById("st-foto").value = dataUrl;
-          _setPratontonModal(dataUrl);
-          statusEl.innerHTML = '<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill"></i> Foto siap disimpan!</span>';
+          callback(dataUrl);
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
+    }
+
+    function prosesFotoKeBase64(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById("st-upload-status");
+      statusEl.innerText = "Memproses foto...";
+      _kompresFileFoto(file, function(dataUrl) {
+        document.getElementById("st-foto").value = dataUrl;
+        _setPratontonModal(dataUrl);
+        statusEl.innerHTML = '<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill"></i> Foto siap disimpan!</span>';
+      });
     }
 
     async function muatStrukturOSIS() {
@@ -1652,6 +1729,7 @@
         dataStruktur = (Array.isArray(res) ? res : []).filter(d => d.kategori !== "Pembina");
         renderHomeStrukturInti();
         renderStrukturOSIS();
+        isiDropdownStruktur();
       } catch (e) {}
     }
 
@@ -1823,37 +1901,122 @@
       container.innerHTML = html;
     }
 
-    function _pilihAnggotaStrukturPrompt(judul) {
-      const daftar = dataStruktur.map(d => `[Row ${d.rowIndex}] ${d.jabatan} — ${d.nama} (${d.kategori})`).join("\n");
-      const input = prompt(judul + "\n\nKetik nomor baris (Row) anggota:\n" + daftar);
-      if (!input) return null;
-      const angka = Number(String(input).replace(/[^\d]/g, ""));
-      return dataStruktur.find(d => Number(d.rowIndex) === angka) || null;
+    function togglePanelKelolaStruktur(forceOpen) {
+      if (!_isPengelolaStrukturSah()) {
+        bukaModalOtorisasi(() => togglePanelKelolaStruktur(true));
+        return;
+      }
+      const panel = document.getElementById("st-kelola-panel");
+      if (!panel) return;
+      const akanBuka = typeof forceOpen === "boolean" ? forceOpen : panel.classList.contains("d-none");
+      panel.classList.toggle("d-none", !akanBuka);
+      if (akanBuka) {
+        isiDropdownStruktur();
+      }
     }
 
-    function bukaPanelKelolaStruktur() {
-      if (!_isPengelolaStrukturSah()) {
-        alert("Hanya Adieb Sandi Bestari dan Maria Oktafiani Anung yang berhak mengelola struktur dan foto.");
+    function tutupPanelKelolaStruktur() {
+      const panel = document.getElementById("st-kelola-panel");
+      if (panel) panel.classList.add("d-none");
+    }
+
+    function isiDropdownStruktur() {
+      const sel = document.getElementById("st-pilih-anggota");
+      if (!sel) return;
+      const nilaiSebelumnya = sel.value;
+      sel.innerHTML = '<option value="">-- Pilih jabatan atau nama pengurus --</option>' +
+        dataStruktur.map(d => `<option value="${d.rowIndex}">${d.jabatan} — ${d.nama} (${d.kategori || "-"})</option>`).join("");
+      if (nilaiSebelumnya && dataStruktur.some(d => String(d.rowIndex) === String(nilaiSebelumnya))) {
+        sel.value = nilaiSebelumnya;
+      }
+      pilihAnggotaDariDropdown();
+    }
+
+    function pilihAnggotaDariDropdown() {
+      const sel = document.getElementById("st-pilih-anggota");
+      const btnEdit = document.getElementById("st-btn-edit-terpilih");
+      const btnHapus = document.getElementById("st-btn-hapus-terpilih");
+      const quickBox = document.getElementById("st-quick-upload-box");
+      if (!sel || !btnEdit || !btnHapus || !quickBox) return;
+
+      const rowIdx = Number(sel.value || 0);
+      const item = dataStruktur.find(d => Number(d.rowIndex) === rowIdx);
+      if (!item) {
+        btnEdit.disabled = true;
+        btnHapus.disabled = true;
+        quickBox.classList.add("d-none");
         return;
       }
 
-      const menu = prompt(
-        "KELOLA STRUKTUR OSIS (Khusus Adieb & Maria)\n" +
-        "1 = Tambah Anggota Baru\n" +
-        "2 = Edit Data / Ganti Foto Anggota\n" +
-        "3 = Hapus Anggota\n\n" +
-        "Masukkan angka 1 - 3:"
-      );
+      btnEdit.disabled = false;
+      btnHapus.disabled = false;
+      quickBox.classList.remove("d-none");
 
-      if (menu === "1") {
-        bukaModalTambahStruktur();
-      } else if (menu === "2") {
-        const target = _pilihAnggotaStrukturPrompt("EDIT DATA / GANTI FOTO ANGGOTA");
-        if (target) bukaModalEditStruktur(target.rowIndex);
-      } else if (menu === "3") {
-        const target = _pilihAnggotaStrukturPrompt("HAPUS ANGGOTA STRUKTUR");
-        if (target) konfirmasiHapusStruktur(target.rowIndex, target.nama);
+      document.getElementById("st-quick-label").innerText = item.nama || "-";
+      document.getElementById("st-quick-sub").innerText = `${item.jabatan || "-"} • ${item.kategori || "-"} ${item.kelas ? "• " + item.kelas : ""}`;
+      document.getElementById("st-quick-preview").src = item.foto || "";
+      document.getElementById("st-quick-file").value = "";
+      document.getElementById("st-quick-status").innerText = "";
+    }
+
+    function editAnggotaTerpilih() {
+      const rowIdx = Number(document.getElementById("st-pilih-anggota").value || 0);
+      if (!rowIdx) return;
+      bukaModalEditStruktur(rowIdx);
+    }
+
+    function hapusAnggotaTerpilih() {
+      const rowIdx = Number(document.getElementById("st-pilih-anggota").value || 0);
+      const item = dataStruktur.find(d => Number(d.rowIndex) === rowIdx);
+      if (!item) return;
+      konfirmasiHapusStruktur(item.rowIndex, item.nama);
+    }
+
+    function uploadFotoCepatStruktur(input) {
+      if (!_isPengelolaStrukturSah()) {
+        alert("Hanya Adieb Sandi Bestari dan Maria Oktafiani Anung yang berhak mengganti foto.");
+        return;
       }
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const rowIdx = Number(document.getElementById("st-pilih-anggota").value || 0);
+      const item = dataStruktur.find(d => Number(d.rowIndex) === rowIdx);
+      if (!item) return;
+
+      const statusEl = document.getElementById("st-quick-status");
+      statusEl.className = "small fw-semibold text-primary";
+      statusEl.innerText = "Mengunggah foto...";
+
+      _kompresFileFoto(file, async function(dataUrl) {
+        document.getElementById("st-quick-preview").src = dataUrl;
+        try {
+          const payload = {
+            actorName: actorAktif,
+            rowIndex: item.rowIndex,
+            urutan: Number(item.urutan || item.rowIndex),
+            kategori: item.kategori || "",
+            jabatan: item.jabatan || "",
+            nama: item.nama || "",
+            kelas: item.kelas || "",
+            foto: dataUrl
+          };
+          const res = await apiPost({ action: "saveStruktur", sessionToken: sessionTokenAktif, payload: payload });
+          if (res && res.success) {
+            statusEl.className = "small fw-semibold text-success";
+            statusEl.innerHTML = '<i class="bi bi-check-circle-fill"></i> Foto tersimpan!';
+            await muatStrukturOSIS();
+            document.getElementById("st-pilih-anggota").value = String(item.rowIndex);
+            pilihAnggotaDariDropdown();
+          } else {
+            if (res && res.needAuth) kunciModeKelola();
+            statusEl.className = "small fw-semibold text-danger";
+            statusEl.innerText = (res && res.message) || "Gagal menyimpan foto.";
+          }
+        } catch (err) {
+          statusEl.className = "small fw-semibold text-danger";
+          statusEl.innerText = "Kesalahan jaringan: " + err.message;
+        }
+      });
     }
 
     function bukaModalEditStruktur(rowIndex) {
