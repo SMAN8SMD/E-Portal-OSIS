@@ -1058,6 +1058,49 @@
     </div>
   </footer>
 
+    <div class="modal fade" id="modalAbsenEdit" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 shadow" style="border-radius: 16px;">
+        <div class="modal-header border-0 pb-0">
+          <h6 class="modal-title fw-bold">Edit Catatan Keaktifan</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="ab-edit-row">
+          <div class="mb-2">
+            <label class="form-label small fw-semibold mb-1">Nama Pengurus</label>
+            <input type="text" id="ab-edit-nama" class="form-control form-control-sm">
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6">
+              <label class="form-label small fw-semibold mb-1">Kelas</label>
+              <input type="text" id="ab-edit-kelas" class="form-control form-control-sm">
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold mb-1">Tanggal</label>
+              <input type="date" id="ab-edit-tanggal" class="form-control form-control-sm">
+            </div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-7">
+              <label class="form-label small fw-semibold mb-1">Jenis Kegiatan</label>
+              <select id="ab-edit-jenis" class="form-select form-select-sm">
+                <option value="Rapat Rutin">Rapat Rutin</option>
+                <option value="Piket Pagi">Piket Pagi</option>
+                <option value="Kepanitiaan Event">Kepanitiaan Event</option>
+              </select>
+            </div>
+            <div class="col-5">
+              <label class="form-label small fw-semibold mb-1">Poin</label>
+              <input type="number" id="ab-edit-poin" class="form-control form-control-sm" min="1" max="100">
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm w-100 rounded-pill fw-semibold" id="ab-btn-save-edit" onclick="simpanEditAbsenPengurus()">Simpan Perubahan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="modal fade" id="modalSegeraHadir" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-sm">
       <div class="modal-content border-0 shadow" style="border-radius: 16px;">
@@ -1520,6 +1563,7 @@
 
       renderTabelPengurus();
       renderStrukturOSIS();
+      _renderIsiLeaderboard();
     }
 
     function updateWaktu() {
@@ -2285,6 +2329,86 @@
         aktifList.map(p => `<option value="${_escapeHtml(p.nama)}" data-kelas="${_escapeHtml(p.kelas || "")}">${_escapeHtml(p.nama)} (${_escapeHtml(p.kelas || "-")})</option>`).join("");
     }
 
+    let logAbsenHariIni = [];
+    let leaderboardBulanIni = [];
+
+    function _renderKelolaAbsenSection() {
+      if (!sessionTokenAktif) return "";
+      const rowsHtml = logAbsenHariIni.length > 0
+        ? logAbsenHariIni.map(entry => {
+            const rIdx = Number(entry.rowIndex || 0);
+            const namaAman = _escapeHtml(entry.nama || "");
+            const kelasAman = _escapeHtml(entry.kelas || "-");
+            const jenisAman = _escapeHtml(entry.jenis || "-");
+            const poinNum = Number(entry.poin || 0);
+            const jamAman = _escapeHtml(entry.jam || "");
+            return `
+              <div class="d-flex justify-content-between align-items-center py-1 px-2 border-bottom small bg-white">
+                <div class="min-w-0 me-2">
+                  <span class="fw-bold text-dark">${namaAman}</span>
+                  <span class="text-muted">(${kelasAman}) &bull; ${jenisAman}</span>
+                  <span class="badge bg-light text-dark border ms-1">+${poinNum}</span>
+                  ${jamAman ? `<span class="text-muted ms-1">${jamAman}</span>` : ""}
+                </div>
+                <div class="text-nowrap">
+                  <button type="button" class="btn btn-outline-primary py-0 px-1 me-1" onclick="bukaModalEditAbsen(${rIdx})" title="Edit catatan"><i class="bi bi-pencil-square"></i></button>
+                  <button type="button" class="btn btn-outline-danger py-0 px-1" onclick="hapusCatatanAbsen(${rIdx}, '${namaAman}')" title="Hapus catatan"><i class="bi bi-trash"></i></button>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : '<div class="text-center text-muted py-2 small bg-white">Belum ada check-in hari ini.</div>';
+
+      return `
+        <div class="mt-3 pt-2 border-top">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="small fw-bold text-primary"><i class="bi bi-pencil-square me-1"></i> Kelola Check-in Hari Ini (${_escapeHtml(actorAktif || "Admin")})</span>
+            <span class="text-muted" style="font-size: 0.7rem;">Edit / Hapus</span>
+          </div>
+          <div class="rounded-2 border overflow-hidden" style="max-height: 135px; overflow-y: auto;">
+            ${rowsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function _renderIsiLeaderboard() {
+      const box = document.getElementById("lb-container");
+      if (!box) return;
+      if (!Array.isArray(leaderboardBulanIni) || leaderboardBulanIni.length === 0) {
+        box.innerHTML = '<div class="text-center text-muted py-4 small">Belum ada catatan check-in bulan ini. Jadilah yang pertama absen hari ini!</div>' + _renderKelolaAbsenSection();
+        return;
+      }
+
+      const cardsHtml = leaderboardBulanIni.slice(0, 5).map((item, idx) => {
+        const rank = idx + 1;
+        const medal = rank === 1 ? "🥇" : (rank === 2 ? "🥈" : (rank === 3 ? "🥉" : `#${rank}`));
+        const rowBg = rank === 1 ? "background: #fffbeb; border-color: #fde68a;" : "background: #ffffff; border-color: #e2e8f0;";
+        const latestEntry = Array.isArray(item.entries) && item.entries.length > 0 ? item.entries[item.entries.length - 1] : null;
+        const adminBtns = (sessionTokenAktif && latestEntry)
+          ? `<button type="button" class="btn btn-sm btn-outline-primary py-0 px-1 ms-1" onclick="bukaModalEditAbsen(${Number(latestEntry.rowIndex)})" title="Edit check-in terakhir"><i class="bi bi-pencil"></i></button>
+             <button type="button" class="btn btn-sm btn-outline-danger py-0 px-1 ms-1" onclick="hapusCatatanAbsen(${Number(latestEntry.rowIndex)}, '${_escapeHtml(item.nama)}')" title="Hapus check-in terakhir"><i class="bi bi-trash"></i></button>`
+          : "";
+        return `
+          <div class="d-flex justify-content-between align-items-center p-2 mb-2 rounded-3 border" style="${rowBg}">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+              <span class="fw-extrabold text-center" style="width: 28px; font-size: 0.95rem;">${medal}</span>
+              <div class="min-w-0">
+                <div class="fw-bold text-dark small text-truncate">${_escapeHtml(item.nama)}</div>
+                <div class="text-muted" style="font-size: 0.72rem;">${_escapeHtml(item.kelas || "-")} &bull; ${Number(item.jumlahHadir || 0)}x hadir</div>
+              </div>
+            </div>
+            <div class="d-flex align-items-center">
+              <span class="badge bg-primary-subtle text-primary rounded-pill px-2 py-1 fw-bold">${Number(item.totalPoin || 0)} Poin</span>
+              ${adminBtns}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      box.innerHTML = cardsHtml + _renderKelolaAbsenSection();
+    }
+
     async function muatKeaktifanPengurus() {
       const box = document.getElementById("lb-container");
       if (!box) return;
@@ -2296,31 +2420,94 @@
         if (elPeriode) elPeriode.innerText = res.periode || "Bulan Ini";
         if (elHadir) elHadir.innerText = (res.totalHadirHariIni || 0) + " Hadir Hari Ini";
 
-        const list = Array.isArray(res.leaderboard) ? res.leaderboard : [];
-        if (list.length === 0) {
-          box.innerHTML = '<div class="text-center text-muted py-4 small">Belum ada catatan check-in bulan ini. Jadilah yang pertama absen hari ini!</div>';
-          return;
-        }
-
-        box.innerHTML = list.slice(0, 5).map((item, idx) => {
-          const rank = idx + 1;
-          const medal = rank === 1 ? "🥇" : (rank === 2 ? "🥈" : (rank === 3 ? "🥉" : `#${rank}`));
-          const rowBg = rank === 1 ? "background: #fffbeb; border-color: #fde68a;" : "background: #ffffff; border-color: #e2e8f0;";
-          return `
-            <div class="d-flex justify-content-between align-items-center p-2 mb-2 rounded-3 border" style="${rowBg}">
-              <div class="d-flex align-items-center gap-2 min-w-0">
-                <span class="fw-extrabold text-center" style="width: 28px; font-size: 0.95rem;">${medal}</span>
-                <div class="min-w-0">
-                  <div class="fw-bold text-dark small text-truncate">${_escapeHtml(item.nama)}</div>
-                  <div class="text-muted" style="font-size: 0.72rem;">${_escapeHtml(item.kelas || "-")} &bull; ${Number(item.jumlahHadir || 0)}x hadir</div>
-                </div>
-              </div>
-              <span class="badge bg-primary-subtle text-primary rounded-pill px-2 py-1 fw-bold">${Number(item.totalPoin || 0)} Poin</span>
-            </div>
-          `;
-        }).join("");
+        leaderboardBulanIni = Array.isArray(res.leaderboard) ? res.leaderboard : [];
+        logAbsenHariIni = Array.isArray(res.logHariIni) ? res.logHariIni : [];
+        _renderIsiLeaderboard();
       } catch (e) {
         box.innerHTML = '<div class="text-center text-muted py-4 small">Belum dapat memuat papan peringkat.</div>';
+      }
+    }
+
+    function bukaModalEditAbsen(rowIndex) {
+      if (!sessionTokenAktif) {
+        bukaModalOtorisasi(() => bukaModalEditAbsen(rowIndex));
+        return;
+      }
+      let target = logAbsenHariIni.find(x => Number(x.rowIndex) === Number(rowIndex));
+      if (!target) {
+        for (const item of leaderboardBulanIni) {
+          const found = (item.entries || []).find(e => Number(e.rowIndex) === Number(rowIndex));
+          if (found) {
+            target = {
+              rowIndex: found.rowIndex,
+              nama: item.nama,
+              kelas: item.kelas,
+              tanggal: found.tanggal,
+              jenis: found.jenis,
+              poin: found.poin
+            };
+            break;
+          }
+        }
+      }
+      if (!target) return alert("Data catatan tidak ditemukan.");
+
+      document.getElementById("ab-edit-row").value = target.rowIndex;
+      document.getElementById("ab-edit-nama").value = target.nama || "";
+      document.getElementById("ab-edit-kelas").value = target.kelas || "";
+      document.getElementById("ab-edit-tanggal").value = target.tanggal || "";
+      document.getElementById("ab-edit-jenis").value = target.jenis || "Rapat Rutin";
+      document.getElementById("ab-edit-poin").value = target.poin || 10;
+      new bootstrap.Modal(document.getElementById("modalAbsenEdit")).show();
+    }
+
+    async function simpanEditAbsenPengurus() {
+      if (!sessionTokenAktif) return bukaModalOtorisasi(simpanEditAbsenPengurus);
+      const btn = document.getElementById("ab-btn-save-edit");
+      const payload = {
+        rowIndex: Number(document.getElementById("ab-edit-row").value || 0),
+        nama: document.getElementById("ab-edit-nama").value.trim(),
+        kelas: document.getElementById("ab-edit-kelas").value.trim(),
+        tanggal: document.getElementById("ab-edit-tanggal").value.trim(),
+        jenis: document.getElementById("ab-edit-jenis").value,
+        poin: Number(document.getElementById("ab-edit-poin").value || 0)
+      };
+      btn.disabled = true;
+      btn.innerText = "Menyimpan...";
+      try {
+        const res = await apiPost({ action: "editAbsenPengurus", sessionToken: sessionTokenAktif, payload: payload });
+        btn.disabled = false;
+        btn.innerText = "Simpan Perubahan";
+        if (res && res.success) {
+          bootstrap.Modal.getInstance(document.getElementById("modalAbsenEdit")).hide();
+          muatKeaktifanPengurus();
+        } else {
+          if (res && res.needAuth) kunciModeKelola();
+          alert((res && res.message) || "Gagal memperbarui catatan.");
+        }
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerText = "Simpan Perubahan";
+        alert("Kesalahan jaringan: " + err.message);
+      }
+    }
+
+    async function hapusCatatanAbsen(rowIndex, nama) {
+      if (!sessionTokenAktif) {
+        bukaModalOtorisasi(() => hapusCatatanAbsen(rowIndex, nama));
+        return;
+      }
+      if (!confirm('Hapus catatan check-in "' + (nama || "pengurus ini") + '"?')) return;
+      try {
+        const res = await apiPost({ action: "deleteAbsenPengurus", sessionToken: sessionTokenAktif, rowIndex: Number(rowIndex) });
+        if (res && res.success) {
+          muatKeaktifanPengurus();
+        } else {
+          if (res && res.needAuth) kunciModeKelola();
+          alert((res && res.message) || "Gagal menghapus catatan.");
+        }
+      } catch (err) {
+        alert("Kesalahan jaringan: " + err.message);
       }
     }
 
