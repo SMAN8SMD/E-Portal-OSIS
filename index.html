@@ -2270,15 +2270,7 @@
       }
     }
 
-    document.addEventListener("DOMContentLoaded", function() {
-      const opsiTanggal = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
-      const elTanggal = document.getElementById("tanggal-hari-ini");
-      if (elTanggal) elTanggal.innerText = new Date().toLocaleDateString("id-ID", opsiTanggal);
-
-      updateWaktu();
-      setInterval(updateWaktu, 1000);
-
-    function isiDropdownAbsenPengurus() {
+        function isiDropdownAbsenPengurus() {
       const sel = document.getElementById("absen-nama");
       if (!sel) return;
       const aktifList = daftarPengurus
@@ -2415,6 +2407,15 @@
         alert("Kesalahan jaringan: " + err.message);
       }
     }
+
+
+document.addEventListener("DOMContentLoaded", function() {
+      const opsiTanggal = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
+      const elTanggal = document.getElementById("tanggal-hari-ini");
+      if (elTanggal) elTanggal.innerText = new Date().toLocaleDateString("id-ID", opsiTanggal);
+
+      updateWaktu();
+      setInterval(updateWaktu, 1000);
 
       muatDashboard();
       muatDataPengurus();
