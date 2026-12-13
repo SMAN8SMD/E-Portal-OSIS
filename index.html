@@ -703,6 +703,72 @@
   </div>
 
   <div class="container mb-4">
+    <div class="home-struktur-preview">
+      <div class="row g-4 align-items-stretch">
+        <div class="col-lg-5">
+          <div class="section-kicker">Presensi &amp; Partisipasi</div>
+          <h5 class="fw-extrabold mb-1" style="color: var(--navy-900);">Check-in Rapat &amp; Piket OSIS</h5>
+          <p class="small text-muted mb-3">Catat kehadiran kegiatan OSIS untuk menambah poin keaktifan bulanan.</p>
+
+          <div class="mb-2">
+            <label for="absen-nama" class="form-label small fw-semibold mb-1">Nama Pengurus</label>
+            <select id="absen-nama" class="form-select form-select-sm">
+              <option value="">-- Memuat daftar pengurus aktif --</option>
+            </select>
+          </div>
+
+          <div class="row g-2 mb-2">
+            <div class="col-7">
+              <label for="absen-jenis" class="form-label small fw-semibold mb-1">Jenis Kegiatan</label>
+              <select id="absen-jenis" class="form-select form-select-sm">
+                <option value="Rapat Rutin">Rapat Rutin (+10 poin)</option>
+                <option value="Piket Pagi">Piket Pagi (+15 poin)</option>
+                <option value="Kepanitiaan Event">Kepanitiaan Event (+20 poin)</option>
+              </select>
+            </div>
+            <div class="col-5">
+              <label for="absen-kode" class="form-label small fw-semibold mb-1">Kode Sesi</label>
+              <input type="text" id="absen-kode" class="form-control form-control-sm text-uppercase" placeholder="Contoh: RAPAT8">
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-sm w-100 rounded-3 fw-semibold py-2 mt-1" id="btn-submit-absen" onclick="kirimAbsenPengurus()">
+            <i class="bi bi-check2-circle me-1"></i> Check-in Kehadiran Sekarang
+          </button>
+          <div id="absen-feedback" class="small mt-2 d-none"></div>
+
+          <div id="absen-admin-tools" class="mt-3 pt-2 border-top d-none">
+            <div class="small fw-bold text-primary mb-1"><i class="bi bi-shield-lock me-1"></i> Kontrol Admin (Terverifikasi)</div>
+            <div class="d-flex gap-2">
+              <input type="text" id="input-kode-sesi-baru" class="form-control form-control-sm text-uppercase" placeholder="Kode sesi baru...">
+              <button type="button" class="btn btn-outline-primary btn-sm text-nowrap fw-semibold" onclick="ubahKodeSesiAdmin()">Set Kode</button>
+              <button type="button" class="btn btn-success btn-sm text-nowrap fw-semibold" id="btn-kirim-wa-manual" onclick="kirimBriefingWAManual()" title="Kirim ringkasan ke Grup WA sekarang">
+                <i class="bi bi-whatsapp"></i> Kirim WA
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-7">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <div>
+              <div class="section-kicker">Papan Peringkat Bulanan</div>
+              <h5 class="fw-extrabold mb-0" style="color: var(--navy-900);">
+                Leaderboard Keaktifan Pengurus <span class="badge bg-warning-subtle text-dark border border-warning-subtle rounded-pill ms-1" id="lb-periode">-</span>
+              </h5>
+            </div>
+            <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2" id="lb-hadir-hari-ini">0 Hadir Hari Ini</span>
+          </div>
+
+          <div id="lb-container" class="p-3 rounded-3" style="background: #f8fafc; border: 1px solid var(--border-hairline); min-height: 195px;">
+            <div class="text-center text-muted py-4 small">Memuat papan peringkat keaktifan...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container mb-4">
     <div class="d-flex justify-content-center justify-content-md-start">
       <ul class="nav portal-tabs" id="portalTab" role="tablist">
         <li class="nav-item" role="presentation">
@@ -1435,6 +1501,10 @@
       if (btnKelolaStruktur) {
         btnKelolaStruktur.classList.toggle("d-none", !bolehStruktur);
       }
+      const absenAdminBox = document.getElementById("absen-admin-tools");
+      if (absenAdminBox) {
+        absenAdminBox.classList.toggle("d-none", !isAuth);
+      }
 
       if (!bolehStruktur) {
         tutupPanelKelolaStruktur();
@@ -1523,6 +1593,7 @@
           kelasUnik.map(k => `<option value="${_escapeHtml(k)}">${_escapeHtml(k)}</option>`).join("");
         selectKls.value = valLama;
 
+        isiDropdownAbsenPengurus();
         renderTabelPengurus();
       } catch (err) {
         const elDashAktif = document.getElementById("dash-pengurus-aktif");
@@ -2207,9 +2278,148 @@
       updateWaktu();
       setInterval(updateWaktu, 1000);
 
+    function isiDropdownAbsenPengurus() {
+      const sel = document.getElementById("absen-nama");
+      if (!sel) return;
+      const aktifList = daftarPengurus
+        .filter(p => String(p.status || "").toLowerCase() === "aktif")
+        .sort((a, b) => String(a.nama || "").localeCompare(String(b.nama || "")));
+
+      if (aktifList.length === 0) {
+        sel.innerHTML = '<option value="">-- Data pengurus aktif belum tersedia --</option>';
+        return;
+      }
+      sel.innerHTML = '<option value="">-- Pilih nama Anda --</option>' +
+        aktifList.map(p => `<option value="${_escapeHtml(p.nama)}" data-kelas="${_escapeHtml(p.kelas || "")}">${_escapeHtml(p.nama)} (${_escapeHtml(p.kelas || "-")})</option>`).join("");
+    }
+
+    async function muatKeaktifanPengurus() {
+      const box = document.getElementById("lb-container");
+      if (!box) return;
+      try {
+        const res = await apiGet("keaktifan");
+        if (!res) return;
+        const elPeriode = document.getElementById("lb-periode");
+        const elHadir = document.getElementById("lb-hadir-hari-ini");
+        if (elPeriode) elPeriode.innerText = res.periode || "Bulan Ini";
+        if (elHadir) elHadir.innerText = (res.totalHadirHariIni || 0) + " Hadir Hari Ini";
+
+        const list = Array.isArray(res.leaderboard) ? res.leaderboard : [];
+        if (list.length === 0) {
+          box.innerHTML = '<div class="text-center text-muted py-4 small">Belum ada catatan check-in bulan ini. Jadilah yang pertama absen hari ini!</div>';
+          return;
+        }
+
+        box.innerHTML = list.slice(0, 5).map((item, idx) => {
+          const rank = idx + 1;
+          const medal = rank === 1 ? "🥇" : (rank === 2 ? "🥈" : (rank === 3 ? "🥉" : `#${rank}`));
+          const rowBg = rank === 1 ? "background: #fffbeb; border-color: #fde68a;" : "background: #ffffff; border-color: #e2e8f0;";
+          return `
+            <div class="d-flex justify-content-between align-items-center p-2 mb-2 rounded-3 border" style="${rowBg}">
+              <div class="d-flex align-items-center gap-2 min-w-0">
+                <span class="fw-extrabold text-center" style="width: 28px; font-size: 0.95rem;">${medal}</span>
+                <div class="min-w-0">
+                  <div class="fw-bold text-dark small text-truncate">${_escapeHtml(item.nama)}</div>
+                  <div class="text-muted" style="font-size: 0.72rem;">${_escapeHtml(item.kelas || "-")} &bull; ${Number(item.jumlahHadir || 0)}x hadir</div>
+                </div>
+              </div>
+              <span class="badge bg-primary-subtle text-primary rounded-pill px-2 py-1 fw-bold">${Number(item.totalPoin || 0)} Poin</span>
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        box.innerHTML = '<div class="text-center text-muted py-4 small">Belum dapat memuat papan peringkat.</div>';
+      }
+    }
+
+    async function kirimAbsenPengurus() {
+      const sel = document.getElementById("absen-nama");
+      const nama = sel ? sel.value.trim() : "";
+      const opt = sel && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
+      const kelas = opt ? (opt.getAttribute("data-kelas") || "") : "";
+      const jenis = document.getElementById("absen-jenis").value;
+      const kodeSesi = document.getElementById("absen-kode").value.trim();
+      const fb = document.getElementById("absen-feedback");
+      const btn = document.getElementById("btn-submit-absen");
+
+      if (!nama) {
+        fb.className = "small mt-2 text-danger fw-semibold";
+        fb.innerText = "Silakan pilih nama pengurus terlebih dahulu.";
+        fb.classList.remove("d-none");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Mencatat...';
+      try {
+        const res = await apiPost({
+          action: "submitAbsenPengurus",
+          payload: { nama: nama, kelas: kelas, jenis: jenis, kodeSesi: kodeSesi }
+        });
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Check-in Kehadiran Sekarang';
+
+        fb.classList.remove("d-none");
+        if (res && res.success) {
+          fb.className = "small mt-2 text-success fw-semibold";
+          fb.innerText = res.message || "Check-in berhasil!";
+          document.getElementById("absen-kode").value = "";
+          muatKeaktifanPengurus();
+        } else {
+          fb.className = "small mt-2 text-danger fw-semibold";
+          fb.innerText = (res && res.message) || "Check-in gagal.";
+        }
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Check-in Kehadiran Sekarang';
+        fb.className = "small mt-2 text-danger fw-semibold";
+        fb.innerText = "Kesalahan jaringan: " + err.message;
+        fb.classList.remove("d-none");
+      }
+    }
+
+    async function ubahKodeSesiAdmin() {
+      const kodeBaru = document.getElementById("input-kode-sesi-baru").value.trim();
+      if (!kodeBaru) return alert("Masukkan kode sesi baru terlebih dahulu.");
+      const res = await apiPost({
+        action: "setKodeSesiRapat",
+        sessionToken: sessionTokenAktif,
+        kodeSesi: kodeBaru
+      });
+      if (res && res.success) {
+        document.getElementById("input-kode-sesi-baru").value = "";
+        alert(res.message);
+      } else {
+        if (res && res.needAuth) kunciModeKelola();
+        alert((res && res.message) || "Gagal mengubah kode sesi.");
+      }
+    }
+
+    async function kirimBriefingWAManual() {
+      const btn = document.getElementById("btn-kirim-wa-manual");
+      btn.disabled = true;
+      try {
+        const res = await apiPost({
+          action: "kirimBriefingWA",
+          sessionToken: sessionTokenAktif
+        });
+        btn.disabled = false;
+        if (res && res.success) {
+          alert("Ringkasan harian berhasil dikirim ke grup WhatsApp!");
+        } else {
+          if (res && res.needAuth) kunciModeKelola();
+          alert((res && res.message) || "Gagal mengirim WhatsApp. Pastikan token Fonnte & ID grup sudah diisi.");
+        }
+      } catch (err) {
+        btn.disabled = false;
+        alert("Kesalahan jaringan: " + err.message);
+      }
+    }
+
       muatDashboard();
       muatDataPengurus();
       muatStrukturOSIS();
+      muatKeaktifanPengurus();
     });
   </script>
   
