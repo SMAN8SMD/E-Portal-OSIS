@@ -907,6 +907,9 @@
               <button type="button" class="btn btn-light border btn-sm rounded-3 px-3" onclick="muatDataPengurus()" title="Segarkan data">
                 <i class="bi bi-arrow-clockwise"></i> Sinkron
               </button>
+              <button type="button" class="btn btn-outline-success btn-sm rounded-3 px-3 fw-semibold" onclick="exportCSVBarangPengurus()" title="Unduh data pengurus sesuai filter">
+                <i class="bi bi-filetype-csv me-1"></i> Export CSV
+              </button>
               <button type="button" class="btn btn-outline-primary btn-sm rounded-3 px-3 fw-semibold" id="pg-btn-lock" onclick="jalankanAksiTerproteksi('bukaKelola')">
                 <i class="bi bi-fingerprint me-1"></i> Mode Kelola (Biometrik)
               </button>
@@ -980,6 +983,9 @@
               <button type="button" class="btn btn-light border btn-sm rounded-3 px-3" onclick="muatStrukturOSIS()" title="Muat ulang bagan">
                 <i class="bi bi-arrow-clockwise"></i> Segarkan
               </button>
+              <button type="button" class="btn btn-outline-secondary btn-sm rounded-3 px-3 fw-semibold" onclick="window.print()" title="Cetak bagan struktur">
+                <i class="bi bi-printer me-1"></i> Cetak Bagan
+              </button>
               <button type="button" class="btn btn-dark btn-sm rounded-3 px-3 fw-semibold d-none" id="st-btn-kelola-struktur" style="background: var(--navy-900);" onclick="togglePanelKelolaStruktur()">
                 <i class="bi bi-diagram-3-fill me-1"></i> Kelola Struktur
               </button>
@@ -1001,7 +1007,8 @@
                 <div class="section-kicker">Panel Pengelola (Pembina &amp; Ketua Umum OSIS)</div>
                 <h6 class="fw-bold mb-0" style="color: var(--navy-900);">Edit Jabatan, Nama, &amp; Upload Foto Struktur</h6>
               </div>
-              <div class="d-flex gap-2">
+              <div class="d-flex flex-wrap gap-2 align-items-center">
+                <span class="badge bg-info-subtle text-dark border rounded-pill px-3 py-2" id="st-rekap-foto">Foto: -</span>
                 <button type="button" class="btn btn-primary btn-sm rounded-3 px-3 fw-semibold" onclick="bukaModalTambahStruktur()">
                   <i class="bi bi-person-plus-fill me-1"></i> Tambah Anggota
                 </button>
@@ -1607,6 +1614,7 @@
         tutupPanelKelolaStruktur();
       } else {
         isiDropdownStruktur();
+        _updateRekapFotoStruktur();
       }
 
       const labelHtml = `<i class="bi bi-fingerprint me-1"></i> ${_escapeHtml(actorAktif || "Terverifikasi")}`;
@@ -1700,21 +1708,48 @@
       }
     }
 
-    function renderTabelPengurus() {
-      const q = document.getElementById("pg-search").value.trim().toLowerCase();
-      const fKelas = document.getElementById("pg-filter-kelas").value;
-      const fStatus = document.getElementById("pg-filter-status").value.toLowerCase();
-      const isAdmin = Boolean(sessionTokenAktif);
+    function _getFilteredPengurus() {
+      const q = (document.getElementById("pg-search")?.value || "").trim().toLowerCase();
+      const fKelas = document.getElementById("pg-filter-kelas")?.value || "";
+      const fStatus = (document.getElementById("pg-filter-status")?.value || "").toLowerCase();
 
-      document.querySelectorAll(".pg-col-aksi").forEach(el => el.classList.toggle("d-none", !isAdmin));
-
-      const filtered = daftarPengurus.filter(p => {
+      return daftarPengurus.filter(p => {
         const cocokCari = !q || String(p.nama || "").toLowerCase().includes(q) || String(p.nis || "").toLowerCase().includes(q) || String(p.kelas || "").toLowerCase().includes(q);
         const cocokKelas = !fKelas || p.kelas === fKelas;
         const cocokStatus = !fStatus || String(p.status || "").toLowerCase() === fStatus;
         return cocokCari && cocokKelas && cocokStatus;
       });
+    }
 
+    function exportCSVBarangPengurus() {
+      const rows = _getFilteredPengurus();
+      if (rows.length === 0) {
+        alert("Tidak ada data pengurus sesuai filter untuk di-export.");
+        return;
+      }
+
+      const escapeCsv = (val) => '"' + String(val ?? "").replace(/"/g, '""') + '"';
+      const lines = [["No", "Nama Lengkap", "NIS", "Kelas", "Status"].map(escapeCsv).join(",")];
+      rows.forEach((p, i) => {
+        lines.push([i + 1, p.nama || "", p.nis || "", p.kelas || "", p.status || ""].map(escapeCsv).join(","));
+      });
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Data_Pengurus_OSIS_SMAN8.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function renderTabelPengurus() {
+      const isAdmin = Boolean(sessionTokenAktif);
+      document.querySelectorAll(".pg-col-aksi").forEach(el => el.classList.toggle("d-none", !isAdmin));
+
+      const filtered = _getFilteredPengurus();
       const tbody = document.getElementById("pg-tbody");
       if (filtered.length === 0) {
         tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Tidak ada data pengurus yang cocok.</td></tr>';
@@ -1917,6 +1952,14 @@
       });
     }
 
+    function _updateRekapFotoStruktur() {
+      const el = document.getElementById("st-rekap-foto");
+      if (!el) return;
+      const total = dataStruktur.length;
+      const berfoto = dataStruktur.filter(d => String(d.foto || "").trim() !== "").length;
+      el.innerText = `Foto: ${berfoto}/${total} Terpasang`;
+    }
+
     async function muatStrukturOSIS() {
       try {
         const res = await apiGet("struktur");
@@ -1976,6 +2019,7 @@
       if (btnKelola) {
         btnKelola.classList.toggle("d-none", !_isPengelolaStrukturSah());
       }
+      _updateRekapFotoStruktur();
 
       const container = document.getElementById("struktur-container");
       if (BG_SEKOLAH_URL) {
@@ -2126,6 +2170,7 @@
       panel.classList.toggle("d-none", !akanBuka);
       if (akanBuka) {
         isiDropdownStruktur();
+        _updateRekapFotoStruktur();
       }
     }
 
