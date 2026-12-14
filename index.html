@@ -209,6 +209,17 @@
       background: #eff6ff;
     }
 
+    .lb-top3-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: top center;
+      border: 2px solid #f59e0b;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14);
+      flex-shrink: 0;
+    }
+
     .portal-tabs {
       background: var(--surface-card);
       border: 1px solid var(--border-hairline);
@@ -1902,6 +1913,7 @@
         renderStrukturOSIS();
         isiDropdownStruktur();
         _sinkronDropdownAkunAdmin();
+        _renderIsiLeaderboard();
       } catch (e) {
         const box = document.getElementById("home-struktur-inti");
         if (box) box.innerHTML = '<div class="text-center text-muted py-3 small">Gagal memuat struktur pimpinan inti.</div>';
@@ -2364,6 +2376,42 @@
     let logAbsenHariIni = [];
     let leaderboardBulanIni = [];
 
+    function _cariFotoPengurusTop3(nama) {
+      const targetNorm = _normalisasiNama(nama);
+      if (!targetNorm || !Array.isArray(dataStruktur)) return "";
+      const cocok = dataStruktur.find(s => _normalisasiNama(s.nama) === targetNorm && String(s.foto || "").trim());
+      return cocok ? String(cocok.foto).trim() : "";
+    }
+
+    function _renderAvatarLeaderboardTop3(item, rank) {
+      const namaAman = _escapeHtml(item.nama || "");
+      const inisial = _escapeHtml(_inisialNama(item.nama));
+      const fotoUrl = String(item.foto || "").trim() || _cariFotoPengurusTop3(item.nama);
+
+      if (rank <= 3 && fotoUrl) {
+        const safeSrc = _escapeHtml(fotoUrl);
+        return `
+          <img
+            src="${safeSrc}"
+            alt="${namaAman}"
+            class="lb-top3-avatar"
+            onerror="this.classList.add('d-none');this.nextElementSibling.classList.remove('d-none');"
+          />
+          <div
+            class="d-none align-items-center justify-content-center rounded-circle fw-bold bg-light border text-dark"
+            style="width: 40px; height: 40px; font-size: 0.78rem; flex-shrink: 0;"
+          >${inisial}</div>
+        `;
+      }
+
+      return `
+        <div
+          class="d-flex align-items-center justify-content-center rounded-circle fw-bold bg-light border text-dark"
+          style="width: 40px; height: 40px; font-size: 0.78rem; flex-shrink: 0;"
+        >${inisial}</div>
+      `;
+    }
+
     function _renderKelolaAbsenSection() {
       if (!sessionTokenAktif) return "";
       const rowsHtml = logAbsenHariIni.length > 0
@@ -2424,7 +2472,8 @@
         return `
           <div class="d-flex justify-content-between align-items-center p-2 mb-2 rounded-3 border" style="${rowBg}">
             <div class="d-flex align-items-center gap-2 min-w-0">
-              <span class="fw-extrabold text-center" style="width: 28px; font-size: 0.95rem;">${medal}</span>
+              <span class="fw-extrabold text-center" style="width: 26px; font-size: 0.95rem;">${medal}</span>
+              ${_renderAvatarLeaderboardTop3(item, rank)}
               <div class="min-w-0">
                 <div class="fw-bold text-dark small text-truncate">${_escapeHtml(item.nama)}</div>
                 <div class="text-muted" style="font-size: 0.72rem;">${_escapeHtml(item.kelas || "-")} &bull; ${Number(item.jumlahHadir || 0)}x hadir</div>
