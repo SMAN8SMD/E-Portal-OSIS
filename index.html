@@ -738,13 +738,17 @@
           <div id="absen-feedback" class="small mt-2 d-none"></div>
 
           <div id="absen-admin-tools" class="mt-3 pt-2 border-top d-none">
-            <div class="small fw-bold text-primary mb-1"><i class="bi bi-shield-lock me-1"></i> Kontrol Admin (Terverifikasi)</div>
-            <div class="d-flex gap-2">
+            <div class="small fw-bold text-primary mb-1"><i class="bi bi-shield-lock me-1"></i> Kontrol Admin (Pembina &amp; Ketua OSIS)</div>
+            <div class="d-flex gap-2 mb-2">
               <input type="text" id="input-kode-sesi-baru" class="form-control form-control-sm text-uppercase" placeholder="Kode sesi baru...">
               <button type="button" class="btn btn-outline-primary btn-sm text-nowrap fw-semibold" onclick="ubahKodeSesiAdmin()">Set Kode</button>
               <button type="button" class="btn btn-success btn-sm text-nowrap fw-semibold" id="btn-kirim-wa-manual" onclick="kirimBriefingWAManual()" title="Kirim ringkasan ke Grup WA sekarang">
                 <i class="bi bi-whatsapp"></i> Kirim WA
               </button>
+            </div>
+            <div class="d-flex gap-2">
+              <input type="password" id="input-pin-ketua-baru" class="form-control form-control-sm" placeholder="PIN baru Ketua OSIS...">
+              <button type="button" class="btn btn-outline-secondary btn-sm text-nowrap fw-semibold" onclick="ubahPinKetuaOsis()">Ganti PIN Ketua</button>
             </div>
           </div>
         </div>
@@ -973,7 +977,7 @@
           <div id="st-kelola-panel" class="struktur-kelola-drawer d-none no-print">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
               <div>
-                <div class="section-kicker">Panel Pengelola (Adieb &amp; Maria)</div>
+                <div class="section-kicker">Panel Pengelola (Pembina &amp; Ketua Umum OSIS)</div>
                 <h6 class="fw-bold mb-0" style="color: var(--navy-900);">Edit Jabatan, Nama, &amp; Upload Foto Struktur</h6>
               </div>
               <div class="d-flex gap-2">
@@ -1130,11 +1134,10 @@
           <div class="small text-muted mb-2">Atau verifikasi sandi &amp; daftarkan biometrik HP ini:</div>
 
           <form id="form-akses-pin" method="post" action="javascript:void(0)" onsubmit="loginDenganPinDanDaftarBiometrik(); return false;">
-            <label for="pg-input-akun" class="form-label small fw-semibold text-start w-100 mb-1">Akun</label>
+            <label for="pg-input-akun" class="form-label small fw-semibold text-start w-100 mb-1">Akun Pengelola</label>
             <select id="pg-input-akun" name="username" autocomplete="username" class="form-select form-select-sm mb-2">
-              <option value="Adieb Sandi Bestari">Adieb Sandi Bestari</option>
-              <option value="Maria Oktafiani Anung">Maria Oktafiani Anung</option>
-              <option value="Pengurus Inti OSIS">Pengurus Inti OSIS</option>
+              <option value="Adieb Sandi Bestari">Adieb Sandi Bestari (Pembina OSIS)</option>
+              <option value="Maria Oktafiani Anung">Maria Oktafiani Anung (Ketua Umum OSIS)</option>
             </select>
 
             <label for="pg-input-pin" class="form-label small fw-semibold text-start w-100 mb-1">PIN / Password</label>
@@ -1269,12 +1272,40 @@
         .trim();
     }
 
+    function _getKetuaUmumAktif() {
+      if (Array.isArray(dataStruktur) && dataStruktur.length > 0) {
+        const ketuaUtama = dataStruktur.find(s =>
+          String(s.kategori || "").trim() === "Inti-Ketua" &&
+          /ketua\s*umum|^ketua$/i.test(String(s.jabatan || "").trim())
+        ) || dataStruktur.find(s => String(s.kategori || "").trim() === "Inti-Ketua");
+        if (ketuaUtama && String(ketuaUtama.nama || "").trim()) {
+          return String(ketuaUtama.nama).trim();
+        }
+      }
+      return "Maria Oktafiani Anung";
+    }
+
+    function _sinkronDropdownAkunAdmin() {
+      const sel = document.getElementById("pg-input-akun");
+      if (!sel) return;
+      const ketuaNama = _getKetuaUmumAktif();
+      const prev = sel.value;
+      sel.innerHTML = `
+        <option value="Adieb Sandi Bestari">Adieb Sandi Bestari (Pembina OSIS)</option>
+        <option value="${_escapeHtml(ketuaNama)}">${_escapeHtml(ketuaNama)} (Ketua Umum OSIS)</option>
+      `;
+      if ([...sel.options].some(o => o.value === prev)) {
+        sel.value = prev;
+      }
+    }
+
     function _isPengelolaStrukturSah() {
+      if (!sessionTokenAktif) return false;
       const namaNorm = _normalisasiNama(actorAktif);
-      return Boolean(sessionTokenAktif) && (
-        namaNorm.includes("ADIEB SANDI BESTARI") ||
-        namaNorm.includes("MARIA OKTAFIANI ANUNG")
-      );
+      const ketuaNorm = _normalisasiNama(_getKetuaUmumAktif());
+      const isPembina = namaNorm.includes("ADIEB SANDI BESTARI");
+      const isKetua = Boolean(ketuaNorm) && (namaNorm === ketuaNorm || namaNorm.includes(ketuaNorm) || ketuaNorm.includes(namaNorm));
+      return isPembina || isKetua;
     }
 
     function apiGet(action) {
@@ -1870,6 +1901,7 @@
         renderHomeStrukturInti();
         renderStrukturOSIS();
         isiDropdownStruktur();
+        _sinkronDropdownAkunAdmin();
       } catch (e) {
         const box = document.getElementById("home-struktur-inti");
         if (box) box.innerHTML = '<div class="text-center text-muted py-3 small">Gagal memuat struktur pimpinan inti.</div>';
@@ -2132,7 +2164,7 @@
 
     function uploadFotoCepatStruktur(input) {
       if (!_isPengelolaStrukturSah()) {
-        alert("Hanya Adieb Sandi Bestari dan Maria Oktafiani Anung yang berhak mengganti foto.");
+        alert("Hanya Pembina OSIS dan Ketua Umum OSIS aktif yang berhak mengganti foto.");
         return;
       }
       const file = input.files && input.files[0];
@@ -2182,7 +2214,7 @@
 
     function bukaModalEditStruktur(rowIndex) {
       if (!_isPengelolaStrukturSah()) {
-        alert("Hanya Adieb Sandi Bestari dan Maria Oktafiani Anung yang berhak mengedit struktur dan foto.");
+        alert("Hanya Pembina OSIS dan Ketua Umum OSIS aktif yang berhak mengedit struktur dan foto.");
         return;
       }
       const item = dataStruktur.find(d => Number(d.rowIndex) === Number(rowIndex));
@@ -2207,7 +2239,7 @@
 
     function bukaModalTambahStruktur() {
       if (!_isPengelolaStrukturSah()) {
-        alert("Hanya Adieb Sandi Bestari dan Maria Oktafiani Anung yang berhak menambah struktur.");
+        alert("Hanya Pembina OSIS dan Ketua Umum OSIS aktif yang berhak menambah struktur.");
         return;
       }
       const maxUrutan = dataStruktur.reduce((m, d) => Math.max(m, Number(d.urutan || 0)), 0);
@@ -2230,7 +2262,7 @@
 
     async function konfirmasiHapusStruktur(rowIndex, nama) {
       if (!_isPengelolaStrukturSah()) {
-        alert("Hanya Adieb Sandi Bestari dan Maria Oktafiani Anung yang berhak menghapus struktur.");
+        alert("Hanya Pembina OSIS dan Ketua Umum OSIS aktif yang berhak menghapus struktur.");
         return;
       }
       if (!confirm('Hapus "' + (nama || "anggota ini") + '" dari struktur OSIS?')) return;
@@ -2254,7 +2286,7 @@
 
     async function simpanDataStruktur() {
       if (!_isPengelolaStrukturSah()) {
-        alert("Hanya Adieb Sandi Bestari dan Maria Oktafiani Anung yang berhak menyimpan perubahan struktur & foto.");
+        alert("Hanya Pembina OSIS dan Ketua Umum OSIS aktif yang berhak menyimpan perubahan struktur & foto.");
         return;
       }
 
@@ -2554,6 +2586,23 @@
         fb.className = "small mt-2 text-danger fw-semibold";
         fb.innerText = "Kesalahan jaringan: " + err.message;
         fb.classList.remove("d-none");
+      }
+    }
+
+    async function ubahPinKetuaOsis() {
+      const pinBaru = document.getElementById("input-pin-ketua-baru").value.trim();
+      if (pinBaru.length < 4) return alert("PIN Ketua OSIS minimal 4 karakter.");
+      const res = await apiPost({
+        action: "setPinKetuaOsis",
+        sessionToken: sessionTokenAktif,
+        pinBaru: pinBaru
+      });
+      if (res && res.success) {
+        document.getElementById("input-pin-ketua-baru").value = "";
+        alert(res.message);
+      } else {
+        if (res && res.needAuth) kunciModeKelola();
+        alert((res && res.message) || "Gagal mengubah PIN Ketua OSIS.");
       }
     }
 
