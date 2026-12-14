@@ -1062,7 +1062,7 @@
     </div>
   </footer>
 
-    <div class="modal fade" id="modalAbsenEdit" tabindex="-1" aria-hidden="true">
+  <div class="modal fade" id="modalAbsenEdit" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-sm">
       <div class="modal-content border-0 shadow" style="border-radius: 16px;">
         <div class="modal-header border-0 pb-0">
@@ -2346,7 +2346,7 @@
       }
     }
 
-        function isiDropdownAbsenPengurus() {
+    function isiDropdownAbsenPengurus() {
       const sel = document.getElementById("absen-nama");
       if (!sel) return;
       const aktifList = daftarPengurus
@@ -2644,8 +2644,7 @@
       }
     }
 
-
-document.addEventListener("DOMContentLoaded", function() {
+    document.addEventListener("DOMContentLoaded", function() {
       const opsiTanggal = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
       const elTanggal = document.getElementById("tanggal-hari-ini");
       if (elTanggal) elTanggal.innerText = new Date().toLocaleDateString("id-ID", opsiTanggal);
