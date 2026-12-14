@@ -734,6 +734,8 @@
               <select id="absen-jenis" class="form-select form-select-sm">
                 <option value="Rapat Rutin">Rapat Rutin (+10 poin)</option>
                 <option value="Piket Pagi">Piket Pagi (+15 poin)</option>
+                <option value="Piket Gerbang & Kebersihan">Piket Gerbang &amp; Kebersihan (+15 poin)</option>
+                <option value="Rapat Pleno">Rapat Pleno (+15 poin)</option>
                 <option value="Kepanitiaan Event">Kepanitiaan Event (+20 poin)</option>
               </select>
             </div>
@@ -755,6 +757,14 @@
               <button type="button" class="btn btn-outline-primary btn-sm text-nowrap fw-semibold" onclick="ubahKodeSesiAdmin()">Set Kode</button>
               <button type="button" class="btn btn-success btn-sm text-nowrap fw-semibold" id="btn-kirim-wa-manual" onclick="kirimBriefingWAManual()" title="Kirim ringkasan ke Grup WA sekarang">
                 <i class="bi bi-whatsapp"></i> Kirim WA
+              </button>
+            </div>
+            <div class="d-flex gap-2 mb-2">
+              <button type="button" class="btn btn-outline-success btn-sm w-100 fw-semibold" id="btn-kirim-kode-wa" onclick="kirimKodeSesiWAManual()">
+                <i class="bi bi-ticket-perforated me-1"></i> Kirim Kode Sesi ke WA
+              </button>
+              <button type="button" class="btn btn-outline-warning btn-sm w-100 fw-semibold text-dark" id="btn-arsip-reset-bulanan" onclick="arsipkanDanResetBulanan()">
+                <i class="bi bi-archive me-1"></i> Arsip &amp; Reset Bulan
               </button>
             </div>
             <div class="d-flex gap-2">
@@ -1102,6 +1112,8 @@
               <select id="ab-edit-jenis" class="form-select form-select-sm">
                 <option value="Rapat Rutin">Rapat Rutin</option>
                 <option value="Piket Pagi">Piket Pagi</option>
+                <option value="Piket Gerbang & Kebersihan">Piket Gerbang &amp; Kebersihan</option>
+                <option value="Rapat Pleno">Rapat Pleno</option>
                 <option value="Kepanitiaan Event">Kepanitiaan Event</option>
               </select>
             </div>
@@ -2669,6 +2681,50 @@
       } else {
         if (res && res.needAuth) kunciModeKelola();
         alert((res && res.message) || "Gagal mengubah kode sesi.");
+      }
+    }
+
+    async function kirimKodeSesiWAManual() {
+      const btn = document.getElementById("btn-kirim-kode-wa");
+      if (btn) btn.disabled = true;
+      try {
+        const res = await apiPost({
+          action: "kirimKodeSesiWA",
+          sessionToken: sessionTokenAktif
+        });
+        if (btn) btn.disabled = false;
+        if (res && res.success) {
+          alert(res.message || "Kode sesi berhasil dikirim ke grup WhatsApp!");
+        } else {
+          if (res && res.needAuth) kunciModeKelola();
+          alert((res && res.message) || "Gagal mengirim kode sesi ke WA.");
+        }
+      } catch (err) {
+        if (btn) btn.disabled = false;
+        alert("Kesalahan jaringan: " + err.message);
+      }
+    }
+
+    async function arsipkanDanResetBulanan() {
+      if (!confirm("Arsipkan rekap poin bulan ini ke sheet Rekap_Keaktifan_Bulanan lalu reset poin bulan berjalan?")) return;
+      const btn = document.getElementById("btn-arsip-reset-bulanan");
+      if (btn) btn.disabled = true;
+      try {
+        const res = await apiPost({
+          action: "arsipResetBulanan",
+          sessionToken: sessionTokenAktif
+        });
+        if (btn) btn.disabled = false;
+        if (res && res.success) {
+          alert(res.message || "Rekap bulanan berhasil diarsipkan.");
+          muatKeaktifanPengurus();
+        } else {
+          if (res && res.needAuth) kunciModeKelola();
+          alert((res && res.message) || "Gagal mengarsipkan rekap bulanan.");
+        }
+      } catch (err) {
+        if (btn) btn.disabled = false;
+        alert("Kesalahan jaringan: " + err.message);
       }
     }
 
