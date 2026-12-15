@@ -299,6 +299,25 @@
       border-top: 1px solid #f1f5f9;
     }
 
+    .guide-box {
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 20px 22px;
+    }
+    .poin-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #dbe3ee;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      width: 100%;
+    }
+
     .calendar-frame {
       width: 100%;
       height: 520px;
@@ -832,7 +851,7 @@
     <div class="tab-content" id="portalTabContent">
 
       <div class="tab-pane fade show active" id="pane-modul" role="tabpanel">
-        <div class="row g-4">
+        <div class="row g-4 mb-4">
           <div class="col-lg-4 col-md-6">
             <a href="https://sman8smd.github.io/absen-wajah/" target="_blank" class="module-card">
               <div class="module-icon" style="background: #ecfdf5; color: #059669;"><i class="bi bi-person-bounding-box"></i></div>
@@ -878,25 +897,55 @@
           </div>
 
           <div class="col-lg-4 col-md-6">
-            <a href="javascript:void(0)" onclick="infoSegeraHadir('E-Media & PDD')" class="module-card">
+            <a href="javascript:void(0)" id="card-media-pdd" onclick="bukaModulDinamis('media')" class="module-card">
               <div class="module-icon" style="background: #eef2ff; color: #4f46e5;"><i class="bi bi-camera-reels"></i></div>
               <div class="module-title">E-Media &amp; PDD</div>
               <div class="module-desc">Portal koordinasi tim Publikasi, Dokumentasi, dan Desain (PDD) untuk seluruh kegiatan sekolah.</div>
-              <div class="module-footer text-muted">
-                <span>Segera Hadir</span><i class="bi bi-clock-history"></i>
+              <div class="module-footer text-muted" id="footer-media-pdd">
+                <span>Lihat Panduan / Tautan</span><i class="bi bi-arrow-up-right"></i>
               </div>
             </a>
           </div>
 
           <div class="col-lg-4 col-md-6">
-            <a href="javascript:void(0)" onclick="infoSegeraHadir('E-Event & Sponsor')" class="module-card">
+            <a href="javascript:void(0)" id="card-event-sponsor" onclick="bukaModulDinamis('event')" class="module-card">
               <div class="module-icon" style="background: #f0f9ff; color: #0284c7;"><i class="bi bi-calendar2-star"></i></div>
               <div class="module-title">E-Event &amp; Sponsor</div>
               <div class="module-desc">Manajemen progres acara besar (<i>Classmeet</i>, HUT Sekolah) dan pelacakan proposal <i>sponsorship</i>.</div>
-              <div class="module-footer text-muted">
-                <span>Segera Hadir</span><i class="bi bi-clock-history"></i>
+              <div class="module-footer text-muted" id="footer-event-sponsor">
+                <span>Lihat Panduan / Tautan</span><i class="bi bi-arrow-up-right"></i>
               </div>
             </a>
+          </div>
+        </div>
+
+        <div class="guide-box">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <div class="section-kicker">Panduan Operasional Pengurus</div>
+              <h5 class="fw-extrabold mb-0" style="color: var(--navy-900);">Aturan Check-in &amp; Daftar Poin Keaktifan OSIS</h5>
+            </div>
+            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fw-semibold">
+              <i class="bi bi-info-circle me-1"></i> Reset Setiap Awal Bulan
+            </span>
+          </div>
+          <p class="small text-muted mb-3">
+            1) Pilih nama pengurus aktif &bull; 2) Pilih jenis kegiatan yang diikuti &bull; 3) Masukkan <strong>Kode Sesi</strong> yang diumumkan Pembina/Ketua Umum di grup WA &bull; 4) Klik <strong>Check-in Kehadiran Sekarang</strong>. Peringkat 3 besar bulanan otomatis menampilkan foto profil di Leaderboard.
+          </p>
+          <div class="row g-2">
+            <div class="col-lg-4 col-md-6"><div class="poin-pill"><span>Rapat Koordinasi (Ketua Kelas, Ekskul &amp; Wakasis)</span><span class="badge bg-primary rounded-pill">+25 Poin</span></div></div>
+            <div class="col-lg-4 col-md-6"><div class="poin-pill"><span>Pelaksanaan Program Kerja</span><span class="badge bg-success rounded-pill">+20 Poin</span></div></div>
+            <div class="col-lg-4 col-md-6"><div class="poin-pill"><span>Kepanitiaan Event</span><span class="badge bg-success rounded-pill">+20 Poin</span></div></div>
+            <div class="col-lg-4 col-md-6"><div class="poin-pill"><span>Tugas Insidental</span><span class="badge bg-success rounded-pill">+20 Poin</span></div></div>
+            <div class="col-lg-4 col-md-6"><div class="poin-pill"><span>Delegasi Sekolah</span><span class="badge bg-success rounded-pill">+20 Poin</span></div></div>
+            <div class="col-lg-4 col-md-6"><div class="poin-pill"><span>Pengajuan &amp; Pengelolaan Dana</span><span class="badge bg-info text-dark rounded-pill">+15 Poin</span></div></div>
+            <div class="col-lg-4 col-md-6"><div class="poin-pill"><span>Publikasi dan Dokumentasi</span><span class="badge bg-info text-dark rounded-pill">+15 Poin</span></div></div>
+            <div class="col-lg-4 col-md-6"><div class="poin-pill"><span>Humas dan Komunikasi</span><span class="badge bg-info text-dark rounded-pill">+15 Poin</span></div></div>
+            <div class="col-lg-4 col-md-6"><div class="poin-pill"><span>Piket Pagi</span><span class="badge bg-info text-dark rounded-pill">+15 Poin</span></div></div>
+            <div class="col-lg-4 col-md-6"><div class="poin-pill"><span>Rapat Rutin</span><span class="badge bg-secondary rounded-pill">+10 Poin</span></div></div>
+            <div class="col-lg-4 col-md-6"><div class="poin-pill"><span>Evaluasi Kepengurusan Setelah Event</span><span class="badge bg-secondary rounded-pill">+10 Poin</span></div></div>
+            <div class="col-lg-4 col-md-6"><div class="poin-pill"><span>Pembuatan LPJ</span><span class="badge bg-secondary rounded-pill">+10 Poin</span></div></div>
+            <div class="col-lg-4 col-md-6"><div class="poin-pill"><span>Piket Ruang OSIS (RO)</span><span class="badge bg-secondary rounded-pill">+10 Poin</span></div></div>
           </div>
         </div>
       </div>
@@ -1152,12 +1201,12 @@
   </div>
 
   <div class="modal fade" id="modalSegeraHadir" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 shadow" style="border-radius: 16px;">
         <div class="modal-body text-center p-4">
-          <div class="mb-2 text-primary fs-2"><i class="bi bi-tools"></i></div>
+          <div class="mb-2 text-primary fs-2"><i class="bi bi-folder2-open"></i></div>
           <h6 class="fw-bold mb-2" id="judulModul">Modul</h6>
-          <p class="text-muted small mb-3">Modul ini sedang dalam tahap pengembangan dan akan segera tersedia.</p>
+          <p class="text-muted small mb-3" id="deskripsiModul">Alur kerja dan panduan penggunaan modul.</p>
           <button type="button" class="btn btn-primary btn-sm px-4 rounded-pill" data-bs-dismiss="modal">Mengerti</button>
         </div>
       </div>
@@ -1297,6 +1346,7 @@
 
     let daftarPengurus = [];
     let dataStruktur = [];
+    let linkModulTambahan = { mediaPddUrl: "", eventSponsorUrl: "" };
     let sessionTokenAktif = "";
     let actorAktif = "";
     let pendingActionAfterAuth = null;
@@ -1391,6 +1441,49 @@
         body: JSON.stringify(payload)
       });
       return await resp.json();
+    }
+
+    async function muatLinkModulTambahan() {
+      try {
+        const res = await apiGet("modul_links");
+        if (res && typeof res === "object") {
+          linkModulTambahan.mediaPddUrl = String(res.mediaPddUrl || "").trim();
+          linkModulTambahan.eventSponsorUrl = String(res.eventSponsorUrl || "").trim();
+
+          const fMedia = document.getElementById("footer-media-pdd");
+          if (fMedia && linkModulTambahan.mediaPddUrl) {
+            fMedia.className = "module-footer text-primary";
+            fMedia.innerHTML = '<span>Buka Folder &amp; Media PDD</span><i class="bi bi-arrow-up-right"></i>';
+          }
+          const fEvent = document.getElementById("footer-event-sponsor");
+          if (fEvent && linkModulTambahan.eventSponsorUrl) {
+            fEvent.className = "module-footer text-info";
+            fEvent.innerHTML = '<span>Buka Tracker Event &amp; Sponsor</span><i class="bi bi-arrow-up-right"></i>';
+          }
+        }
+      } catch (e) {}
+    }
+
+    function bukaModulDinamis(tipe) {
+      if (tipe === "media") {
+        if (linkModulTambahan.mediaPddUrl) {
+          window.open(linkModulTambahan.mediaPddUrl, "_blank");
+          return;
+        }
+        document.getElementById("judulModul").innerText = "E-Media & PDD OSIS";
+        document.getElementById("deskripsiModul").innerText =
+          "Gunakan ruang kerja PDD untuk penyimpanan dokumentasi kegiatan, poster publikasi, dan aset desain. Pengelola dapat menautkan folder Google Drive PDD langsung melalui properti LINK_MEDIA_PDD pada Apps Script.";
+        new bootstrap.Modal(document.getElementById("modalSegeraHadir")).show();
+      } else if (tipe === "event") {
+        if (linkModulTambahan.eventSponsorUrl) {
+          window.open(linkModulTambahan.eventSponsorUrl, "_blank");
+          return;
+        }
+        document.getElementById("judulModul").innerText = "E-Event & Sponsorship";
+        document.getElementById("deskripsiModul").innerText =
+          "Digunakan untuk memantau progres kepanitiaan event besar sekolah dan daftar mitra sponsorship. Pengelola dapat menautkan lembar pantau melalui properti LINK_EVENT_SPONSOR pada Apps Script.";
+        new bootstrap.Modal(document.getElementById("modalSegeraHadir")).show();
+      }
     }
 
     function _bufferToBase64Url(buf) {
@@ -2822,6 +2915,7 @@
       muatDataPengurus();
       muatStrukturOSIS();
       muatKeaktifanPengurus();
+      muatLinkModulTambahan();
     });
   </script>
   
